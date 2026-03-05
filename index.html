@@ -1,0 +1,3888 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Dev Guide — HTML · CSS · JavaScript</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ═══════════════════════════════════════
+       CSS VARIABLES & RESET
+    ═══════════════════════════════════════ */
+        :root {
+            --bg: #0a0a0f;
+            --bg2: #111118;
+            --bg3: #1a1a25;
+            --border: #2a2a3a;
+            --html: #e34c26;
+            --html-dim: #7a2810;
+            --css: #264de4;
+            --css-dim: #0f2070;
+            --js: #f7ca18;
+            --js-dim: #7a6308;
+            --white: #f0f0f8;
+            --gray: #8888aa;
+            --code-bg: #060610;
+            --radius: 12px;
+            --radius-lg: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-heading: 'Syne', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+            --font-code: 'Space Mono', monospace;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--white);
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: var(--js);
+            color: #000;
+        }
+
+        /* ═══════════════════════════════════════
+       SCROLLBAR
+    ═══════════════════════════════════════ */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray);
+        }
+
+        /* ═══════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════ */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 clamp(1rem, 4vw, 3rem);
+            height: 64px;
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .navbar-logo {
+            font-family: var(--font-code);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar-logo span {
+            color: var(--js);
+        }
+
+        .navbar-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-tab {
+            padding: 6px 16px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            background: transparent;
+            color: var(--gray);
+            letter-spacing: 0.05em;
+        }
+
+        .nav-tab:hover {
+            color: var(--white);
+            border-color: var(--border);
+        }
+
+        .nav-tab.active-html {
+            background: rgba(227, 76, 38, 0.15);
+            color: var(--html);
+            border-color: rgba(227, 76, 38, 0.4);
+        }
+
+        .nav-tab.active-css {
+            background: rgba(38, 77, 228, 0.15);
+            color: var(--css);
+            border-color: rgba(38, 77, 228, 0.4);
+        }
+
+        .nav-tab.active-js {
+            background: rgba(247, 202, 24, 0.15);
+            color: var(--js);
+            border-color: rgba(247, 202, 24, 0.4);
+        }
+
+        .nav-tab-ide {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15));
+            color: #a78bfa !important;
+            border-color: rgba(139, 92, 246, 0.4) !important;
+        }
+
+        .nav-tab-ide:hover {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.25));
+            color: #c4b5fd !important;
+        }
+
+        /* ═══════════════════════════════════════
+           IDE SECTION
+        ═══════════════════════════════════════ */
+        #ide-section {
+            padding: 5rem clamp(1rem, 4vw, 3rem);
+        }
+
+        .ide-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .ide-header h2 {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+        }
+
+        .ide-header p {
+            color: var(--gray);
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .ide-tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .ide-tab-btn {
+            padding: 8px 22px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            font-family: var(--font-code);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: var(--gray);
+            transition: var(--transition);
+            letter-spacing: 0.05em;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .ide-tab-btn.ide-html {
+            border-color: rgba(227, 76, 38, 0.4);
+            color: var(--html);
+            background: rgba(227, 76, 38, 0.1);
+        }
+
+        .ide-tab-btn.ide-css {
+            border-color: rgba(38, 77, 228, 0.4);
+            color: var(--css);
+            background: rgba(38, 77, 228, 0.1);
+        }
+
+        .ide-tab-btn.ide-js {
+            border-color: rgba(247, 202, 24, 0.4);
+            color: var(--js);
+            background: rgba(247, 202, 24, 0.1);
+        }
+
+        /* ── Mobile panel toggle (Éditeur / Aperçu) ── */
+        .ide-panel-toggle {
+            display: none;
+            align-items: center;
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .ide-panel-toggle button {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            font-family: var(--font-code);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            transition: var(--transition);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .ide-panel-toggle button.active-panel {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a78bfa;
+            border-bottom: 2px solid #8b5cf6;
+        }
+
+        /* ── Keyboard shortcuts bar (mobile) ── */
+        .ide-shortcuts {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            background: #0c0c18;
+            border-top: 1px solid var(--border);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .ide-shortcuts::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ide-shortcut-btn {
+            flex-shrink: 0;
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            color: var(--gray);
+            font-family: var(--font-code);
+            font-size: 0.72rem;
+            cursor: pointer;
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: background 0.15s;
+        }
+
+        .ide-shortcut-btn:active {
+            background: rgba(99, 102, 241, 0.2);
+            color: #a78bfa;
+        }
+
+        .ide-wrapper {
+            display: none;
+            flex-direction: column;
+            gap: 0;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            background: var(--bg2);
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .ide-wrapper.active {
+            display: flex;
+        }
+
+        .ide-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px;
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .ide-toolbar-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .ide-toolbar-dots span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .ide-toolbar-dots span:nth-child(1) {
+            background: #ff5f57;
+        }
+
+        .ide-toolbar-dots span:nth-child(2) {
+            background: #febc2e;
+        }
+
+        .ide-toolbar-dots span:nth-child(3) {
+            background: #28c840;
+        }
+
+        .ide-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 420px;
+        }
+
+        .ide-editor-pane {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+        }
+
+        .ide-editor-label {
+            padding: 6px 14px;
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            color: var(--gray);
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .ide-textarea {
+            flex: 1;
+            background: var(--code-bg);
+            color: #e0e0f0;
+            font-family: var(--font-code);
+            font-size: 0.83rem;
+            line-height: 1.7;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 16px;
+            min-height: 360px;
+            tab-size: 2;
+            /* Prevent iOS zoom on focus */
+            -webkit-text-size-adjust: 100%;
+        }
+
+        .ide-preview-pane {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ide-preview-label {
+            padding: 6px 14px;
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            color: var(--gray);
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .ide-preview-frame {
+            flex: 1;
+            background: #fff;
+            border: none;
+            min-height: 360px;
+            width: 100%;
+        }
+
+        .ide-run-btn {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.05em;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .ide-run-btn:hover {
+            opacity: 0.85;
+            transform: scale(1.04);
+        }
+
+        .ide-run-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ════════════════════════════════════════
+           IDE MOBILE — full responsive
+        ════════════════════════════════════════ */
+        @media (max-width: 768px) {
+            #ide-section {
+                padding: 3rem 0.75rem;
+            }
+
+            .ide-tabs {
+                gap: 6px;
+            }
+
+            .ide-tab-btn {
+                padding: 7px 14px;
+                font-size: 0.72rem;
+            }
+
+            .ide-toolbar {
+                padding: 8px 12px;
+            }
+
+            .ide-toolbar-dots span {
+                width: 10px;
+                height: 10px;
+            }
+
+            .ide-run-btn {
+                padding: 8px 14px;
+                font-size: 0.7rem;
+            }
+
+            /* Switch to vertical stacked layout */
+            .ide-body {
+                grid-template-columns: 1fr;
+                min-height: unset;
+            }
+
+            /* Hide one panel at a time on mobile */
+            .ide-body.show-editor .ide-preview-pane {
+                display: none;
+            }
+
+            .ide-body.show-preview .ide-editor-pane {
+                display: none;
+            }
+
+            /* Show toggle bar on mobile */
+            .ide-panel-toggle {
+                display: flex;
+            }
+
+            /* Show shortcuts bar on mobile */
+            .ide-shortcuts {
+                display: flex;
+            }
+
+            /* Bigger tap targets & comfortable textarea */
+            .ide-textarea {
+                font-size: 14px;
+                /* prevent iOS zoom (needs >= 16 OR explicit) */
+                min-height: 280px;
+                padding: 12px;
+                line-height: 1.6;
+            }
+
+            .ide-preview-frame {
+                min-height: 280px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .ide-textarea {
+                font-size: 13px;
+                min-height: 240px;
+            }
+
+            .ide-preview-frame {
+                min-height: 240px;
+            }
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 8px;
+            background: none;
+            border: none;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--white);
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .hamburger.open span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .hamburger.open span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.open span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            padding: 1rem clamp(1rem, 4vw, 3rem);
+            background: rgba(10, 10, 15, 0.97);
+            border-bottom: 1px solid var(--border);
+            position: fixed;
+            top: 64px;
+            left: 0;
+            right: 0;
+            z-index: 99;
+        }
+
+        .mobile-menu.open {
+            display: flex;
+        }
+
+        .mobile-menu .nav-tab {
+            text-align: center;
+            border-radius: var(--radius);
+            padding: 10px;
+            font-size: 0.85rem;
+        }
+
+        /* ═══════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 100px clamp(1rem, 6vw, 4rem) 5rem;
+            position: relative;
+            overflow: hidden;
+            gap: 0;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            left: -20%;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(227, 76, 38, 0.08) 0%, transparent 70%);
+            animation: drift1 12s ease-in-out infinite alternate;
+        }
+
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(247, 202, 24, 0.07) 0%, transparent 70%);
+            animation: drift2 14s ease-in-out infinite alternate;
+        }
+
+        @keyframes drift1 {
+            to {
+                transform: translate(80px, 60px);
+            }
+        }
+
+        @keyframes drift2 {
+            to {
+                transform: translate(-60px, -80px);
+            }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            font-family: var(--font-code);
+            font-size: 0.72rem;
+            color: var(--gray);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            animation: fadeUp 0.8s ease both;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--js);
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
+        }
+
+        .hero-title {
+            font-family: var(--font-heading);
+            font-size: clamp(3rem, 10vw, 7.5rem);
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+            animation: fadeUp 0.8s 0.1s ease both;
+        }
+
+        .hero-title .line {
+            display: block;
+        }
+
+        .hero-title .t-html {
+            color: var(--html);
+        }
+
+        .hero-title .t-css {
+            color: var(--css);
+        }
+
+        .hero-title .t-js {
+            color: var(--js);
+        }
+
+        .hero-title .t-sep {
+            color: var(--border);
+            font-size: 0.5em;
+        }
+
+        .hero-desc {
+            max-width: 560px;
+            font-size: clamp(0.95rem, 2vw, 1.15rem);
+            color: var(--gray);
+            margin-bottom: 2.5rem;
+            animation: fadeUp 0.8s 0.2s ease both;
+        }
+
+        .hero-cards {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeUp 0.8s 0.3s ease both;
+        }
+
+        .hero-card {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1px solid;
+            font-family: var(--font-code);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+        }
+
+        .hero-card.html {
+            border-color: var(--html);
+            color: var(--html);
+            background: rgba(227, 76, 38, 0.08);
+        }
+
+        .hero-card.css {
+            border-color: var(--css);
+            color: var(--css);
+            background: rgba(38, 77, 228, 0.08);
+        }
+
+        .hero-card.js {
+            border-color: var(--js);
+            color: var(--js);
+            background: rgba(247, 202, 24, 0.08);
+        }
+
+        .scroll-hint {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 3rem;
+            animation: fadeUp 1s 0.5s ease both;
+            pointer-events: none;
+        }
+
+        .scroll-hint-text {
+            font-family: var(--font-code);
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gray);
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0;
+            display: block;
+        }
+
+        .scroll-hint-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .scroll-hint-arrow span {
+            display: block;
+            width: 8px;
+            height: 8px;
+            border-right: 1.5px solid var(--gray);
+            border-bottom: 1.5px solid var(--gray);
+            transform: rotate(45deg);
+            animation: arrowBounce 1.4s ease infinite;
+            opacity: 0;
+        }
+
+        .scroll-hint-arrow span:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .scroll-hint-arrow span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .scroll-hint-arrow span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes arrowBounce {
+            0% {
+                opacity: 0;
+                transform: rotate(45deg) translateY(-4px);
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 0;
+                transform: rotate(45deg) translateY(4px);
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* ═══════════════════════════════════════
+       SECTIONS
+    ═══════════════════════════════════════ */
+        section {
+            padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 6vw, 4rem);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            margin-bottom: clamp(2rem, 5vw, 4rem);
+        }
+
+        .section-tag {
+            font-family: var(--font-code);
+            font-size: 0.72rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        /* ═══════════════════════════════════════
+       TECH PANELS (big colored headers)
+    ═══════════════════════════════════════ */
+        .tech-panel {
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-bottom: clamp(2rem, 5vw, 4rem);
+            border: 1px solid var(--border);
+        }
+
+        .tech-panel-header {
+            padding: clamp(2rem, 5vw, 3.5rem);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-panel-header::before {
+            content: attr(data-logo);
+            position: absolute;
+            right: -0.1em;
+            bottom: -0.2em;
+            font-family: var(--font-heading);
+            font-size: clamp(6rem, 18vw, 14rem);
+            font-weight: 800;
+            opacity: 0.07;
+            line-height: 1;
+            pointer-events: none;
+            letter-spacing: -0.05em;
+        }
+
+        .panel-html .tech-panel-header {
+            background: linear-gradient(135deg, rgba(227, 76, 38, 0.25), rgba(227, 76, 38, 0.05));
+        }
+
+        .panel-css .tech-panel-header {
+            background: linear-gradient(135deg, rgba(38, 77, 228, 0.25), rgba(38, 77, 228, 0.05));
+        }
+
+        .panel-js .tech-panel-header {
+            background: linear-gradient(135deg, rgba(247, 202, 24, 0.25), rgba(247, 202, 24, 0.05));
+        }
+
+        .tech-logo-box {
+            width: clamp(60px, 12vw, 90px);
+            height: clamp(60px, 12vw, 90px);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-code);
+            font-size: clamp(1rem, 3vw, 1.6rem);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .panel-html .tech-logo-box {
+            background: var(--html);
+            color: #fff;
+        }
+
+        .panel-css .tech-logo-box {
+            background: var(--css);
+            color: #fff;
+        }
+
+        .panel-js .tech-logo-box {
+            background: var(--js);
+            color: #000;
+        }
+
+        .tech-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .tech-info h2 {
+            font-family: var(--font-heading);
+            font-size: clamp(1.6rem, 4vw, 2.8rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .panel-html .tech-info h2 {
+            color: var(--html);
+        }
+
+        .panel-css .tech-info h2 {
+            color: var(--css);
+        }
+
+        .panel-js .tech-info h2 {
+            color: var(--js);
+        }
+
+        .tech-info p {
+            color: var(--gray);
+            font-size: 0.95rem;
+            max-width: 400px;
+        }
+
+        .tech-stats {
+            display: flex;
+            gap: clamp(1rem, 3vw, 2rem);
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-val {
+            font-family: var(--font-heading);
+            font-size: clamp(1.4rem, 4vw, 2.2rem);
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .panel-html .stat-val {
+            color: var(--html);
+        }
+
+        .panel-css .stat-val {
+            color: var(--css);
+        }
+
+        .panel-js .stat-val {
+            color: var(--js);
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--gray);
+            font-family: var(--font-code);
+            letter-spacing: 0.1em;
+        }
+
+        .tech-panel-body {
+            background: var(--bg2);
+            padding: 0;
+        }
+
+        /* ═══════════════════════════════════════
+       TABS INSIDE PANELS
+    ═══════════════════════════════════════ */
+        .panel-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .panel-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ptab {
+            padding: 14px 24px;
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--gray);
+            cursor: pointer;
+            border: none;
+            background: none;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .ptab:hover {
+            color: var(--white);
+        }
+
+        .ptab.active {
+            color: var(--white);
+            border-bottom-color: currentColor;
+        }
+
+        .panel-html .ptab.active {
+            color: var(--html);
+            border-bottom-color: var(--html);
+        }
+
+        .panel-css .ptab.active {
+            color: var(--css);
+            border-bottom-color: var(--css);
+        }
+
+        .panel-js .ptab.active {
+            color: var(--js);
+            border-bottom-color: var(--js);
+        }
+
+        .panel-content {
+            display: none;
+            padding: clamp(1.5rem, 4vw, 2.5rem);
+        }
+
+        .panel-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* ═══════════════════════════════════════
+       CONCEPT GRID
+    ═══════════════════════════════════════ */
+        .concepts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .concept-card {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.4rem;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .concept-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            border-radius: 3px 0 0 3px;
+            transition: var(--transition);
+        }
+
+        .panel-html .concept-card::before {
+            background: var(--html);
+        }
+
+        .panel-css .concept-card::before {
+            background: var(--css);
+        }
+
+        .panel-js .concept-card::before {
+            background: var(--js);
+        }
+
+        .concept-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .panel-html .concept-card:hover {
+            box-shadow: 0 8px 30px rgba(227, 76, 38, 0.15);
+        }
+
+        .panel-css .concept-card:hover {
+            box-shadow: 0 8px 30px rgba(38, 77, 228, 0.15);
+        }
+
+        .panel-js .concept-card:hover {
+            box-shadow: 0 8px 30px rgba(247, 202, 24, 0.15);
+        }
+
+        .concept-icon {
+            font-size: 1.6rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .concept-title {
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .concept-desc {
+            font-size: 0.85rem;
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        /* ═══════════════════════════════════════
+       CODE BLOCKS
+    ═══════════════════════════════════════ */
+        .code-block {
+            background: var(--code-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg3);
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .code-dots span:nth-child(1) {
+            background: #ff5f57;
+        }
+
+        .code-dots span:nth-child(2) {
+            background: #febc2e;
+        }
+
+        .code-dots span:nth-child(3) {
+            background: #28c840;
+        }
+
+        .code-lang {
+            font-family: var(--font-code);
+            font-size: 0.68rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gray);
+        }
+
+        .copy-btn {
+            font-family: var(--font-code);
+            font-size: 0.68rem;
+            letter-spacing: 0.05em;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--gray);
+            padding: 3px 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .copy-btn:hover {
+            color: var(--white);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .copy-btn.copied {
+            color: var(--js);
+            border-color: var(--js);
+        }
+
+        pre {
+            padding: 1.4rem;
+            overflow-x: auto;
+            font-family: var(--font-code);
+            font-size: clamp(0.72rem, 1.5vw, 0.85rem);
+            line-height: 1.8;
+            color: #e0e0f0;
+        }
+
+        /* Syntax highlighting */
+        .kw {
+            color: #ff7b72;
+        }
+
+        /* keywords */
+        .str {
+            color: #a5d6ff;
+        }
+
+        /* strings */
+        .num {
+            color: #79c0ff;
+        }
+
+        /* numbers */
+        .cmt {
+            color: #8b949e;
+            font-style: italic;
+        }
+
+        /* comments */
+        .tag {
+            color: #7ee787;
+        }
+
+        /* HTML tags */
+        .attr {
+            color: #79c0ff;
+        }
+
+        /* attributes */
+        .sel {
+            color: #d2a8ff;
+        }
+
+        /* CSS selectors */
+        .prop {
+            color: #79c0ff;
+        }
+
+        /* CSS properties */
+        .val {
+            color: #a5d6ff;
+        }
+
+        /* CSS values */
+        .fn {
+            color: #d2a8ff;
+        }
+
+        /* functions */
+        .cls {
+            color: #ffa657;
+        }
+
+        /* class names */
+
+        /* ═══════════════════════════════════════
+       COMPARISON TABLE
+    ═══════════════════════════════════════ */
+        .comparison {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .cmp-col {
+            background: var(--bg2);
+            padding: 1.5rem;
+        }
+
+        .cmp-head {
+            background: var(--bg3);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .cmp-head h3 {
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.2rem;
+        }
+
+        .cmp-head.t-html h3 {
+            color: var(--html);
+        }
+
+        .cmp-head.t-css h3 {
+            color: var(--css);
+        }
+
+        .cmp-head.t-js h3 {
+            color: var(--js);
+        }
+
+        .cmp-head p {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .cmp-item {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--gray);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .cmp-item:last-child {
+            border: none;
+        }
+
+        .cmp-item::before {
+            content: '▸';
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .cmp-head.t-html~.cmp-item::before,
+        .t-html .cmp-item::before {
+            color: var(--html);
+        }
+
+        /* ═══════════════════════════════════════
+       PROGRESS BARS
+    ═══════════════════════════════════════ */
+        .progress-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .progress-item {}
+
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+
+        .progress-name {
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        .progress-pct {
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: var(--bg3);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 2px;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-fill.animated {
+            transform: scaleX(1);
+        }
+
+        .panel-html .progress-fill {
+            background: var(--html);
+        }
+
+        .panel-css .progress-fill {
+            background: var(--css);
+        }
+
+        .panel-js .progress-fill {
+            background: var(--js);
+        }
+
+        /* ═══════════════════════════════════════
+       INTERACTIVE DEMO
+    ═══════════════════════════════════════ */
+        .demo-area {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .demo-header {
+            padding: 12px 20px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .demo-header span {
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .demo-body {
+            padding: 2rem;
+        }
+
+        /* CSS Demo */
+        .css-demo-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .css-control {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .css-control label {
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gray);
+        }
+
+        .css-control input[type=range] {
+            -webkit-appearance: none;
+            width: 160px;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .css-control input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--css);
+            cursor: pointer;
+        }
+
+        .css-control input[type=color] {
+            width: 40px;
+            height: 30px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: none;
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        .css-preview-box {
+            width: 100%;
+            height: 120px;
+            background: var(--css);
+            border-radius: 12px;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        /* JS Counter Demo */
+        .js-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .counter-display {
+            font-family: var(--font-heading);
+            font-size: clamp(3rem, 10vw, 6rem);
+            font-weight: 800;
+            color: var(--js);
+            line-height: 1;
+            transition: transform 0.15s ease;
+        }
+
+        .counter-display.bump {
+            transform: scale(1.08);
+        }
+
+        .counter-btns {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 999px;
+            font-family: var(--font-code);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--js);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--white);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: rgba(227, 76, 38, 0.15);
+            color: var(--html);
+            border: 1px solid rgba(227, 76, 38, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(227, 76, 38, 0.25);
+        }
+
+        /* HTML Structure Demo */
+        .html-tree {
+            font-family: var(--font-code);
+            font-size: 0.82rem;
+            line-height: 2;
+            color: var(--gray);
+        }
+
+        .html-tree .indent {
+            padding-left: 1.5em;
+        }
+
+        .html-tree .t {
+            color: var(--html);
+        }
+
+        .html-tree .a {
+            color: #79c0ff;
+        }
+
+        .html-tree .v {
+            color: #a5d6ff;
+        }
+
+        .html-tree .c {
+            color: #8b949e;
+            font-style: italic;
+        }
+
+        /* ═══════════════════════════════════════
+       QUIZ SECTION
+    ═══════════════════════════════════════ */
+        .quiz-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .quiz-progress {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quiz-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .quiz-bar-fill {
+            height: 100%;
+            background: var(--js);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .quiz-count {
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            color: var(--gray);
+            white-space: nowrap;
+        }
+
+        .quiz-q {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .quiz-q .topic {
+            font-family: var(--font-code);
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 0.8rem;
+        }
+
+        .quiz-q h3 {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-opt {
+            padding: 12px 18px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+            color: var(--white);
+            font-family: var(--font-body);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quiz-opt::before {
+            content: attr(data-key);
+            font-family: var(--font-code);
+            font-size: 0.72rem;
+            color: var(--gray);
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .quiz-opt:hover:not(:disabled) {
+            border-color: var(--js);
+            background: rgba(247, 202, 24, 0.05);
+        }
+
+        .quiz-opt:hover:not(:disabled)::before {
+            background: var(--js);
+            color: #000;
+            border-color: var(--js);
+        }
+
+        .quiz-opt.correct {
+            border-color: #3fb950;
+            background: rgba(63, 185, 80, 0.1);
+        }
+
+        .quiz-opt.correct::before {
+            background: #3fb950;
+            color: #000;
+            border-color: #3fb950;
+        }
+
+        .quiz-opt.wrong {
+            border-color: var(--html);
+            background: rgba(227, 76, 38, 0.1);
+        }
+
+        .quiz-opt.wrong::before {
+            background: var(--html);
+            color: #fff;
+            border-color: var(--html);
+        }
+
+        .quiz-feedback {
+            padding: 1rem 1.4rem;
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .quiz-feedback.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .quiz-feedback.ok {
+            background: rgba(63, 185, 80, 0.1);
+            border: 1px solid rgba(63, 185, 80, 0.3);
+            color: #3fb950;
+        }
+
+        .quiz-feedback.ko {
+            background: rgba(227, 76, 38, 0.1);
+            border: 1px solid rgba(227, 76, 38, 0.3);
+            color: #ff7b72;
+        }
+
+        .quiz-nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .quiz-score {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            display: none;
+        }
+
+        .quiz-score.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--js) var(--p, 0%), var(--bg3) 0%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: '';
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: var(--bg2);
+            position: absolute;
+        }
+
+        .score-num {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--js);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ═══════════════════════════════════════
+       CHEATSHEET
+    ═══════════════════════════════════════ */
+        .cheatsheet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .cheat-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .cheat-card-head {
+            padding: 10px 16px;
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .t-html .cheat-card-head {
+            background: rgba(227, 76, 38, 0.1);
+            color: var(--html);
+        }
+
+        .t-css .cheat-card-head {
+            background: rgba(38, 77, 228, 0.1);
+            color: var(--css);
+        }
+
+        .t-js .cheat-card-head {
+            background: rgba(247, 202, 24, 0.1);
+            color: var(--js);
+        }
+
+        .cheat-card pre {
+            padding: 1rem;
+            font-size: 0.78rem;
+            background: none;
+        }
+
+        /* ═══════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════ */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 6vw, 4rem);
+            text-align: center;
+        }
+
+        .footer-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .footer-title .dot {
+            color: var(--js);
+        }
+
+        .footer-sub {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            font-family: var(--font-code);
+            font-size: 0.78rem;
+            color: var(--gray);
+            text-decoration: none;
+            transition: var(--transition);
+            letter-spacing: 0.05em;
+        }
+
+        .footer-links a:hover {
+            color: var(--white);
+        }
+
+        .footer-copy {
+            margin-top: 3rem;
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            color: var(--border);
+            letter-spacing: 0.08em;
+        }
+
+        /* ═══════════════════════════════════════
+       BACK TO TOP
+    ═══════════════════════════════════════ */
+        .btt {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 44px;
+            height: 44px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+            font-size: 1.1rem;
+        }
+
+        .btt.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .btt:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ═══════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════ */
+        @media (max-width: 768px) {
+            .navbar-tabs {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .tech-stats {
+                gap: 1rem;
+            }
+
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .cmp-head {
+                border-bottom: 1px solid var(--border);
+            }
+
+            .css-control input[type=range] {
+                width: 120px;
+            }
+
+            .btt {
+                bottom: 1rem;
+                right: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-cards {
+                gap: 8px;
+            }
+
+            .hero-card {
+                padding: 8px 14px;
+                font-size: 0.72rem;
+            }
+
+            .cheatsheet-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+       DIVIDER
+    ═══════════════════════════════════════ */
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ═══════════════════════════════════════
+       SCROLL REVEAL
+    ═══════════════════════════════════════ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal:nth-child(2) {
+            transition-delay: 0.08s;
+        }
+
+        .reveal:nth-child(3) {
+            transition-delay: 0.16s;
+        }
+
+        .reveal:nth-child(4) {
+            transition-delay: 0.24s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════ -->
+    <nav class="navbar">
+        <div class="navbar-logo">
+            <span>&lt;/&gt;</span> lth.JR Web Dev Guide
+        </div>
+        <div class="navbar-tabs">
+            <button class="nav-tab" onclick="scrollToSection('html-section')">HTML</button>
+            <button class="nav-tab" onclick="scrollToSection('css-section')">CSS</button>
+            <button class="nav-tab" onclick="scrollToSection('js-section')">JavaScript</button>
+            <button class="nav-tab" onclick="scrollToSection('quiz-section')">Quiz</button>
+            <button class="nav-tab" onclick="scrollToSection('cheat-section')">Cheat Sheet</button>
+            <button class="nav-tab nav-tab-ide" onclick="scrollToSection('ide-section')">IDE en ligne</button>
+        </div>
+        <button class="hamburger" id="hamburger" aria-label="Menu" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <nav class="mobile-menu" id="mobile-menu">
+        <button class="nav-tab" onclick="scrollToSection('html-section');toggleMenu()">HTML</button>
+        <button class="nav-tab" onclick="scrollToSection('css-section');toggleMenu()">CSS</button>
+        <button class="nav-tab" onclick="scrollToSection('js-section');toggleMenu()">JavaScript</button>
+        <button class="nav-tab" onclick="scrollToSection('quiz-section');toggleMenu()">Quiz</button>
+        <button class="nav-tab" onclick="scrollToSection('cheat-section');toggleMenu()">Cheat Sheet</button>
+        <button class="nav-tab nav-tab-ide" onclick="scrollToSection('ide-section');toggleMenu()">IDE en ligne</button>
+    </nav>
+
+    <!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+    <div class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-badge">Guide de Développement Web</div>
+        <h1 class="hero-title">
+            <span class="line t-html">HTML</span>
+            <span class="line t-sep">·</span>
+            <span class="line t-css">CSS</span>
+            <span class="line t-sep">·</span>
+            <span class="line t-js">JavaScript</span>
+        </h1>
+        <p class="hero-desc">Un guide interactif et complet pour maîtriser les trois piliers du développement web
+            front-end. Concepts, exemples, démos et quiz.</p>
+        <div class="hero-cards">
+            <a class="hero-card html" href="#html-section">⬡ Structure</a>
+            <a class="hero-card css" href="#css-section">◈ Style</a>
+            <a class="hero-card js" href="#js-section">⚡ Logique</a>
+        </div>
+
+        <!-- Scroll hint complètement séparé, pas de bordure, pas de fond -->
+        <div style="
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4rem;
+    pointer-events: none;
+    animation: fadeUp 1s 0.5s ease both;
+    opacity: 0;
+    animation-fill-mode: both;
+  ">
+            <span style="
+      font-family: var(--font-code);
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gray);
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+    ">Défiler</span>
+            <svg width="16" height="28" viewBox="0 0 16 28" fill="none" xmlns="http://www.w3.org/2000/svg"
+                style="overflow:visible">
+                <line x1="8" y1="0" x2="8" y2="14" stroke="#8888aa" stroke-width="1.2" opacity="0.4" />
+                <polyline points="2,16 8,23 14,16" stroke="#8888aa" stroke-width="1.5" fill="none"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <animate attributeName="opacity" values="0;1;0" dur="1.6s" repeatCount="indefinite" begin="0s" />
+                </polyline>
+                <polyline points="2,21 8,28 14,21" stroke="#8888aa" stroke-width="1.5" fill="none"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <animate attributeName="opacity" values="0;1;0" dur="1.6s" repeatCount="indefinite" begin="0.3s" />
+                </polyline>
+            </svg>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+     HTML SECTION
+══════════════════════════════════════ -->
+    <section id="html-section">
+        <div class="tech-panel panel-html reveal">
+            <div class="tech-panel-header" data-logo="HTML">
+                <div class="tech-logo-box">HTML</div>
+                <div class="tech-info">
+                    <h2>HTML</h2>
+                    <p>HyperText Markup Language — la structure et le contenu de chaque page web. Créé par Tim
+                        Berners-Lee en 1991.</p>
+                </div>
+                <div class="tech-stats">
+                    <div class="stat">
+                        <div class="stat-val">5</div>
+                        <div class="stat-label">Version actuelle</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">140+</div>
+                        <div class="stat-label">Balises</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">1991</div>
+                        <div class="stat-label">Créé en</div>
+                    </div>
+                </div>
+            </div>
+            <div class="tech-panel-body">
+                <div class="panel-tabs">
+                    <button class="ptab active" onclick="switchTab('html','intro')">Introduction</button>
+                    <button class="ptab" onclick="switchTab('html','structure')">Structure</button>
+                    <button class="ptab" onclick="switchTab('html','balises')">Balises essentielles</button>
+                    <button class="ptab" onclick="switchTab('html','formulaires')">Formulaires</button>
+                    <button class="ptab" onclick="switchTab('html','demo')">Démo interactive</button>
+                </div>
+
+                <!-- HTML Intro -->
+                <div id="html-intro" class="panel-content active">
+                    <div class="concepts-grid">
+                        <div class="concept-card">
+                            <div class="concept-icon">📄</div>
+                            <div class="concept-title">Balises (Tags)</div>
+                            <div class="concept-desc">Les balises définissent les éléments. Elles s'ouvrent &lt;tag&gt;
+                                et se ferment &lt;/tag&gt;. Certaines sont auto-fermantes comme &lt;img /&gt; ou &lt;br
+                                /&gt;.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">🔖</div>
+                            <div class="concept-title">Attributs</div>
+                            <div class="concept-desc">Les attributs fournissent des informations supplémentaires aux
+                                balises. Ex: &lt;a href="url"&gt;, &lt;img src="photo.jpg" alt="desc"&gt;</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">🌳</div>
+                            <div class="concept-title">DOM — Arbre</div>
+                            <div class="concept-desc">Le navigateur parse le HTML et construit un arbre d'objets appelé
+                                DOM (Document Object Model) que JS peut manipuler.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">♿</div>
+                            <div class="concept-title">Accessibilité</div>
+                            <div class="concept-desc">HTML sémantique (&lt;nav&gt;, &lt;main&gt;, &lt;article&gt;) aide
+                                les lecteurs d'écran. Les attributs ARIA complètent l'accessibilité.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">🔍</div>
+                            <div class="concept-title">SEO</div>
+                            <div class="concept-desc">Les balises &lt;title&gt;, &lt;meta&gt;, &lt;h1&gt;-&lt;h6&gt; et
+                                la structure sémantique influencent directement le référencement.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">📱</div>
+                            <div class="concept-title">HTML5</div>
+                            <div class="concept-desc">La version actuelle apporte &lt;video&gt;, &lt;audio&gt;,
+                                &lt;canvas&gt;, &lt;section&gt;, &lt;article&gt; et l'API localStorage.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HTML Structure -->
+                <div id="html-structure" class="panel-content">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span class="code-lang">HTML — Squelette de base</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                        </div>
+                        <pre><span class="cmt">&lt;!-- Déclaration du type de document --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="str">"fr"</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;head&gt;</span>
+    <span class="cmt">&lt;!-- Encodage des caractères --&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="str">"UTF-8"</span> <span class="tag">/&gt;</span>
+
+    <span class="cmt">&lt;!-- Responsive design --&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="str">"viewport"</span> <span class="attr">content</span>=<span class="str">"width=device-width, initial-scale=1.0"</span> <span class="tag">/&gt;</span>
+
+    <span class="cmt">&lt;!-- Titre de l'onglet --&gt;</span>
+    <span class="tag">&lt;title&gt;</span>Ma Page Web<span class="tag">&lt;/title&gt;</span>
+
+    <span class="cmt">&lt;!-- Lier une feuille de style CSS --&gt;</span>
+    <span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="str">"stylesheet"</span> <span class="attr">href</span>=<span class="str">"style.css"</span> <span class="tag">/&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+
+  <span class="tag">&lt;body&gt;</span>
+    <span class="cmt">&lt;!-- Tout le contenu visible va ici --&gt;</span>
+
+    <span class="tag">&lt;header&gt;</span>
+      <span class="tag">&lt;nav&gt;</span>Navigation<span class="tag">&lt;/nav&gt;</span>
+    <span class="tag">&lt;/header&gt;</span>
+
+    <span class="tag">&lt;main&gt;</span>
+      <span class="tag">&lt;section&gt;</span>Contenu principal<span class="tag">&lt;/section&gt;</span>
+    <span class="tag">&lt;/main&gt;</span>
+
+    <span class="tag">&lt;footer&gt;</span>Pied de page<span class="tag">&lt;/footer&gt;</span>
+
+    <span class="cmt">&lt;!-- Script JS à la fin du body --&gt;</span>
+    <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="str">"app.js"</span><span class="tag">&gt;&lt;/script&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+                    </div>
+                </div>
+
+                <!-- HTML Balises -->
+                <div id="html-balises" class="panel-content">
+                    <div class="progress-list">
+                        <div class="progress-item">
+                            <div class="progress-top"><span class="progress-name">&lt;h1&gt;–&lt;h6&gt; — Titres
+                                    (hiérarchie)</span><span class="progress-pct">Très fréquent</span></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:95%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-top"><span class="progress-name">&lt;p&gt; — Paragraphe</span><span
+                                    class="progress-pct">Très fréquent</span></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:95%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-top"><span class="progress-name">&lt;div&gt; / &lt;span&gt; —
+                                    Conteneurs génériques</span><span class="progress-pct">Très fréquent</span></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:90%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-top"><span class="progress-name">&lt;a href&gt; — Lien
+                                    hypertexte</span><span class="progress-pct">Très fréquent</span></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:88%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-top"><span class="progress-name">&lt;img src alt&gt; —
+                                    Image</span><span class="progress-pct">Fréquent</span></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:80%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-top"><span class="progress-name">&lt;ul&gt; &lt;ol&gt; &lt;li&gt; —
+                                    Listes</span><span class="progress-pct">Fréquent</span></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:75%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-top"><span class="progress-name">&lt;table&gt; — Tableau de
+                                    données</span><span class="progress-pct">Modéré</span></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:55%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-top"><span class="progress-name">&lt;video&gt; &lt;audio&gt; —
+                                    Médias</span><span class="progress-pct">Modéré</span></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:50%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-top"><span class="progress-name">&lt;canvas&gt; — Dessin /
+                                    Animations</span><span class="progress-pct">Avancé</span></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:30%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HTML Formulaires -->
+                <div id="html-formulaires" class="panel-content">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span class="code-lang">HTML — Formulaire complet</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                        </div>
+                        <pre><span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="str">"/soumettre"</span> <span class="attr">method</span>=<span class="str">"POST"</span><span class="tag">&gt;</span>
+
+  <span class="cmt">&lt;!-- Champ texte --&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"nom"</span><span class="tag">&gt;</span>Nom complet<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"text"</span> <span class="attr">id</span>=<span class="str">"nom"</span> <span class="attr">name</span>=<span class="str">"nom"</span>
+         <span class="attr">placeholder</span>=<span class="str">"Alice Dupont"</span> <span class="attr">required</span> <span class="tag">/&gt;</span>
+
+  <span class="cmt">&lt;!-- Email --&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"email"</span> <span class="attr">name</span>=<span class="str">"email"</span> <span class="attr">required</span> <span class="tag">/&gt;</span>
+
+  <span class="cmt">&lt;!-- Mot de passe --&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"password"</span> <span class="attr">name</span>=<span class="str">"mdp"</span>
+         <span class="attr">minlength</span>=<span class="str">"8"</span> <span class="tag">/&gt;</span>
+
+  <span class="cmt">&lt;!-- Sélection --&gt;</span>
+  <span class="tag">&lt;select</span> <span class="attr">name</span>=<span class="str">"niveau"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="str">"debutant"</span><span class="tag">&gt;</span>Débutant<span class="tag">&lt;/option&gt;</span>
+    <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="str">"avance"</span><span class="tag">&gt;</span>Avancé<span class="tag">&lt;/option&gt;</span>
+  <span class="tag">&lt;/select&gt;</span>
+
+  <span class="cmt">&lt;!-- Zone de texte --&gt;</span>
+  <span class="tag">&lt;textarea</span> <span class="attr">name</span>=<span class="str">"message"</span> <span class="attr">rows</span>=<span class="str">"4"</span><span class="tag">&gt;&lt;/textarea&gt;</span>
+
+  <span class="cmt">&lt;!-- Case à cocher --&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"checkbox"</span> <span class="attr">name</span>=<span class="str">"cgu"</span> <span class="attr">required</span> <span class="tag">/&gt;</span>
+  <span class="tag">&lt;label&gt;</span>J'accepte les CGU<span class="tag">&lt;/label&gt;</span>
+
+  <span class="cmt">&lt;!-- Bouton soumettre --&gt;</span>
+  <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="str">"submit"</span><span class="tag">&gt;</span>Envoyer<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;/form&gt;</span></pre>
+                    </div>
+                </div>
+
+                <!-- HTML Demo -->
+                <div id="html-demo" class="panel-content">
+                    <div class="demo-area">
+                        <div class="demo-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span>Visualisation de l'arbre DOM</span>
+                        </div>
+                        <div class="demo-body">
+                            <div class="html-tree">
+                                <div><span class="t">&lt;html&gt;</span></div>
+                                <div class="indent"><span class="t">&lt;head&gt;</span></div>
+                                <div class="indent indent"><span class="t">&lt;title&gt;</span> <span class="v">Ma
+                                        Page</span> <span class="t">&lt;/title&gt;</span></div>
+                                <div class="indent"><span class="t">&lt;/head&gt;</span></div>
+                                <div class="indent"><span class="t">&lt;body&gt;</span></div>
+                                <div class="indent indent"><span class="t">&lt;header&gt;</span></div>
+                                <div class="indent indent indent"><span class="t">&lt;h1&gt;</span> <span
+                                        class="v">Titre principal</span> <span class="t">&lt;/h1&gt;</span></div>
+                                <div class="indent indent"><span class="t">&lt;/header&gt;</span></div>
+                                <div class="indent indent"><span class="t">&lt;main&gt;</span></div>
+                                <div class="indent indent indent"><span class="t">&lt;section</span> <span
+                                        class="a">class</span>=<span class="v">"hero"</span><span class="t">&gt;</span>
+                                </div>
+                                <div class="indent indent indent indent"><span class="t">&lt;p&gt;</span> <span
+                                        class="v">Paragraphe</span> <span class="t">&lt;/p&gt;</span></div>
+                                <div class="indent indent indent indent"><span class="t">&lt;a</span> <span
+                                        class="a">href</span>=<span class="v">"#"</span><span class="t">&gt;</span>
+                                    <span class="v">Lien</span> <span class="t">&lt;/a&gt;</span>
+                                </div>
+                                <div class="indent indent indent"><span class="t">&lt;/section&gt;</span></div>
+                                <div class="indent indent"><span class="t">&lt;/main&gt;</span></div>
+                                <div class="indent indent"><span class="t">&lt;footer&gt;</span> <span class="c">&lt;!--
+                                        pied de page --&gt;</span> <span class="t">&lt;/footer&gt;</span></div>
+                                <div class="indent"><span class="t">&lt;/body&gt;</span></div>
+                                <div><span class="t">&lt;/html&gt;</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ══════════════════════════════════════
+     CSS SECTION
+══════════════════════════════════════ -->
+    <section id="css-section">
+        <div class="tech-panel panel-css reveal">
+            <div class="tech-panel-header" data-logo="CSS">
+                <div class="tech-logo-box">CSS</div>
+                <div class="tech-info">
+                    <h2>CSS</h2>
+                    <p>Cascading Style Sheets — la mise en forme visuelle des pages web. Variables, Flexbox, Grid,
+                        Animations.</p>
+                </div>
+                <div class="tech-stats">
+                    <div class="stat">
+                        <div class="stat-val">3</div>
+                        <div class="stat-label">Version actuelle</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">500+</div>
+                        <div class="stat-label">Propriétés</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">1996</div>
+                        <div class="stat-label">Créé en</div>
+                    </div>
+                </div>
+            </div>
+            <div class="tech-panel-body">
+                <div class="panel-tabs">
+                    <button class="ptab active" onclick="switchTab('css','intro')">Introduction</button>
+                    <button class="ptab" onclick="switchTab('css','selecteurs')">Sélecteurs</button>
+                    <button class="ptab" onclick="switchTab('css','flexbox')">Flexbox</button>
+                    <button class="ptab" onclick="switchTab('css','grid')">Grid</button>
+                    <button class="ptab" onclick="switchTab('css','demo')">Démo interactive</button>
+                </div>
+
+                <div id="css-intro" class="panel-content active">
+                    <div class="concepts-grid">
+                        <div class="concept-card">
+                            <div class="concept-icon">🎨</div>
+                            <div class="concept-title">Cascade & Spécificité</div>
+                            <div class="concept-desc">Les styles "cascadent" selon leur spécificité : inline &gt; id
+                                &gt; class &gt; tag. Le dernier déclaré gagne à égalité.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">📦</div>
+                            <div class="concept-title">Box Model</div>
+                            <div class="concept-desc">Chaque élément est une boîte : content → padding → border →
+                                margin. box-sizing: border-box inclut padding+border dans la taille.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">🧮</div>
+                            <div class="concept-title">Variables CSS</div>
+                            <div class="concept-desc">--ma-variable: valeur; dans :root. Utilisation avec
+                                var(--ma-variable). Idéal pour les thèmes et la cohérence.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">📐</div>
+                            <div class="concept-title">Flexbox</div>
+                            <div class="concept-desc">Disposition unidimensionnelle (ligne ou colonne). display: flex.
+                                Align-items, justify-content, flex-wrap, gap.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">🔲</div>
+                            <div class="concept-title">CSS Grid</div>
+                            <div class="concept-desc">Disposition bidimensionnelle (lignes ET colonnes). display: grid.
+                                grid-template-columns, grid-area, gap.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">✨</div>
+                            <div class="concept-title">Animations</div>
+                            <div class="concept-desc">@keyframes pour définir une animation. animation: nom durée
+                                easing. transition pour les changements d'état au hover.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="css-selecteurs" class="panel-content">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span class="code-lang">CSS — Sélecteurs</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                        </div>
+                        <pre><span class="cmt">/* Sélecteur universel */</span>
+<span class="sel">*</span> { <span class="prop">box-sizing</span>: <span class="val">border-box</span>; }
+
+<span class="cmt">/* Balise */</span>
+<span class="sel">p</span> { <span class="prop">color</span>: <span class="val">#333</span>; }
+
+<span class="cmt">/* Classe (réutilisable) */</span>
+<span class="sel">.carte</span> { <span class="prop">background</span>: <span class="val">white</span>; <span class="prop">padding</span>: <span class="val">1rem</span>; }
+
+<span class="cmt">/* ID (unique) */</span>
+<span class="sel">#titre-principal</span> { <span class="prop">font-size</span>: <span class="val">2rem</span>; }
+
+<span class="cmt">/* Combinaison */</span>
+<span class="sel">section.hero h1</span> { <span class="prop">color</span>: <span class="val">blue</span>; }
+
+<span class="cmt">/* Pseudo-classes */</span>
+<span class="sel">a:hover</span>         { <span class="prop">color</span>: <span class="val">red</span>; }
+<span class="sel">li:nth-child(2)</span> { <span class="prop">font-weight</span>: <span class="val">bold</span>; }
+<span class="sel">input:focus</span>     { <span class="prop">outline</span>: <span class="val">2px solid blue</span>; }
+<span class="sel">p:first-child</span>   { <span class="prop">margin-top</span>: <span class="val">0</span>; }
+
+<span class="cmt">/* Pseudo-éléments */</span>
+<span class="sel">p::before</span> { <span class="prop">content</span>: <span class="val">"→ "</span>; <span class="prop">color</span>: <span class="val">blue</span>; }
+<span class="sel">p::after</span>  { <span class="prop">content</span>: <span class="val">""</span>; }
+<span class="sel">::selection</span> { <span class="prop">background</span>: <span class="val">yellow</span>; }
+
+<span class="cmt">/* Media queries (responsive) */</span>
+<span class="sel">@media (max-width: 768px)</span> {
+  <span class="sel">.grille</span> { <span class="prop">grid-template-columns</span>: <span class="val">1fr</span>; }
+}
+
+<span class="cmt">/* Variables CSS */</span>
+<span class="sel">:root</span> {
+  <span class="prop">--couleur-primaire</span>: <span class="val">#264de4</span>;
+  <span class="prop">--taille-base</span>: <span class="val">16px</span>;
+}
+<span class="sel">button</span> { <span class="prop">background</span>: <span class="val">var(--couleur-primaire)</span>; }</pre>
+                    </div>
+                </div>
+
+                <div id="css-flexbox" class="panel-content">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span class="code-lang">CSS — Flexbox</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                        </div>
+                        <pre><span class="cmt">/* Conteneur Flex */</span>
+<span class="sel">.conteneur</span> {
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">flex-direction</span>: <span class="val">row</span>;         <span class="cmt">/* row | column | row-reverse */</span>
+  <span class="prop">justify-content</span>: <span class="val">center</span>;    <span class="cmt">/* axe principal */</span>
+  <span class="prop">align-items</span>: <span class="val">center</span>;       <span class="cmt">/* axe secondaire */</span>
+  <span class="prop">flex-wrap</span>: <span class="val">wrap</span>;            <span class="cmt">/* retour à la ligne */</span>
+  <span class="prop">gap</span>: <span class="val">1rem</span>;                   <span class="cmt">/* espace entre les enfants */</span>
+}
+
+<span class="cmt">/* Valeurs de justify-content */</span>
+<span class="cmt">/* flex-start | flex-end | center */</span>
+<span class="cmt">/* space-between | space-around | space-evenly */</span>
+
+<span class="cmt">/* Valeurs de align-items */</span>
+<span class="cmt">/* flex-start | flex-end | center | stretch | baseline */</span>
+
+<span class="cmt">/* Élément Flex */</span>
+<span class="sel">.enfant</span> {
+  <span class="prop">flex</span>: <span class="val">1</span>;                 <span class="cmt">/* flex-grow: 1 */</span>
+  <span class="prop">flex</span>: <span class="val">0 0 200px</span>;         <span class="cmt">/* grow shrink basis */</span>
+  <span class="prop">align-self</span>: <span class="val">flex-end</span>;    <span class="cmt">/* override align-items */</span>
+  <span class="prop">order</span>: <span class="val">2</span>;                <span class="cmt">/* changer l'ordre */</span>
+}
+
+<span class="cmt">/* Centrage parfait */</span>
+<span class="sel">.centre</span> {
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">justify-content</span>: <span class="val">center</span>;
+  <span class="prop">align-items</span>: <span class="val">center</span>;
+  <span class="prop">min-height</span>: <span class="val">100vh</span>;
+}</pre>
+                    </div>
+                </div>
+
+                <div id="css-grid" class="panel-content">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span class="code-lang">CSS — Grid</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                        </div>
+                        <pre><span class="cmt">/* Grille de base */</span>
+<span class="sel">.grille</span> {
+  <span class="prop">display</span>: <span class="val">grid</span>;
+  <span class="prop">grid-template-columns</span>: <span class="val">1fr 2fr 1fr</span>;  <span class="cmt">/* 3 colonnes */</span>
+  <span class="prop">grid-template-rows</span>: <span class="val">auto 1fr auto</span>;   <span class="cmt">/* 3 lignes */</span>
+  <span class="prop">gap</span>: <span class="val">1.5rem</span>;                          <span class="cmt">/* espacement */</span>
+}
+
+<span class="cmt">/* repeat() et minmax() */</span>
+<span class="sel">.auto-grille</span> {
+  <span class="prop">grid-template-columns</span>: <span class="val">repeat(auto-fill, minmax(250px, 1fr))</span>;
+  <span class="cmt">/* Colonnes responsives automatiques! */</span>
+}
+
+<span class="cmt">/* Placement d'éléments */</span>
+<span class="sel">.header</span> {
+  <span class="prop">grid-column</span>: <span class="val">1 / -1</span>;  <span class="cmt">/* toute la largeur */</span>
+  <span class="prop">grid-row</span>: <span class="val">1</span>;
+}
+
+<span class="sel">.sidebar</span> {
+  <span class="prop">grid-column</span>: <span class="val">1</span>;
+  <span class="prop">grid-row</span>: <span class="val">2 / 4</span>;
+}
+
+<span class="cmt">/* Template areas (layout nommé) */</span>
+<span class="sel">.layout</span> {
+  <span class="prop">grid-template-areas</span>:
+    <span class="val">"header header"</span>
+    <span class="val">"sidebar main"</span>
+    <span class="val">"footer footer"</span>;
+}
+<span class="sel">.header</span>  { <span class="prop">grid-area</span>: <span class="val">header</span>; }
+<span class="sel">.sidebar</span> { <span class="prop">grid-area</span>: <span class="val">sidebar</span>; }
+<span class="sel">.main</span>    { <span class="prop">grid-area</span>: <span class="val">main</span>; }
+<span class="sel">.footer</span>  { <span class="prop">grid-area</span>: <span class="val">footer</span>; }</pre>
+                    </div>
+                </div>
+
+                <!-- CSS Demo -->
+                <div id="css-demo" class="panel-content">
+                    <div class="demo-area">
+                        <div class="demo-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span>Jouez avec les propriétés CSS en temps réel</span>
+                        </div>
+                        <div class="demo-body">
+                            <div class="css-demo-controls">
+                                <div class="css-control">
+                                    <label>Border Radius</label>
+                                    <input type="range" min="0" max="60" value="12" id="cssRadius"
+                                        oninput="updateCssDemo()" />
+                                </div>
+                                <div class="css-control">
+                                    <label>Rotation</label>
+                                    <input type="range" min="-30" max="30" value="0" id="cssRotate"
+                                        oninput="updateCssDemo()" />
+                                </div>
+                                <div class="css-control">
+                                    <label>Scale</label>
+                                    <input type="range" min="50" max="130" value="100" id="cssScale"
+                                        oninput="updateCssDemo()" />
+                                </div>
+                                <div class="css-control">
+                                    <label>Couleur</label>
+                                    <input type="color" value="#264de4" id="cssColor" oninput="updateCssDemo()" />
+                                </div>
+                            </div>
+                            <div class="css-preview-box" id="cssBox">CSS en live !</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ══════════════════════════════════════
+     JS SECTION
+══════════════════════════════════════ -->
+    <section id="js-section">
+        <div class="tech-panel panel-js reveal">
+            <div class="tech-panel-header" data-logo="JS">
+                <div class="tech-logo-box">JS</div>
+                <div class="tech-info">
+                    <h2>JavaScript</h2>
+                    <p>Le seul langage de programmation natif du navigateur. Interactivité, logique, animations, APIs et
+                        bien plus.</p>
+                </div>
+                <div class="tech-stats">
+                    <div class="stat">
+                        <div class="stat-val">ES14</div>
+                        <div class="stat-label">Version actuelle</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">#1</div>
+                        <div class="stat-label">Langage populaire</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">1995</div>
+                        <div class="stat-label">Créé en</div>
+                    </div>
+                </div>
+            </div>
+            <div class="tech-panel-body">
+                <div class="panel-tabs">
+                    <button class="ptab active" onclick="switchTab('js','intro')">Introduction</button>
+                    <button class="ptab" onclick="switchTab('js','variables')">Variables & Types</button>
+                    <button class="ptab" onclick="switchTab('js','fonctions')">Fonctions</button>
+                    <button class="ptab" onclick="switchTab('js','dom')">DOM</button>
+                    <button class="ptab" onclick="switchTab('js','async')">Async / Await</button>
+                    <button class="ptab" onclick="switchTab('js','demo')">Démo interactive</button>
+                </div>
+
+                <div id="js-intro" class="panel-content active">
+                    <div class="concepts-grid">
+                        <div class="concept-card">
+                            <div class="concept-icon">⚡</div>
+                            <div class="concept-title">Variables — let / const</div>
+                            <div class="concept-desc">const pour les valeurs fixes, let pour les valeurs changeantes.
+                                Éviter var (portée problématique et hoisting surprenant).</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">🔧</div>
+                            <div class="concept-title">Fonctions Arrow</div>
+                            <div class="concept-desc">const fn = (a, b) =&gt; a + b; Syntaxe concise ES6. Pas de propre
+                                "this" — hérite du contexte parent.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">🔄</div>
+                            <div class="concept-title">Event Loop</div>
+                            <div class="concept-desc">JS est mono-thread mais non-bloquant. L'Event Loop gère la file
+                                des callbacks asynchrones (setTimeout, fetch…).</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">🔒</div>
+                            <div class="concept-title">Closure</div>
+                            <div class="concept-desc">Une fonction "se souvient" des variables de son contexte de
+                                création, même quand ce contexte n'est plus actif.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">🌐</div>
+                            <div class="concept-title">DOM & Events</div>
+                            <div class="concept-desc">querySelector, addEventListener, innerHTML. JavaScript modifie le
+                                HTML en temps réel via le Document Object Model.</div>
+                        </div>
+                        <div class="concept-card">
+                            <div class="concept-icon">⏳</div>
+                            <div class="concept-title">Promises & Async</div>
+                            <div class="concept-desc">async/await rend le code asynchrone aussi lisible que du code
+                                synchrone. try/catch pour la gestion d'erreurs.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="js-variables" class="panel-content">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span class="code-lang">JavaScript — Variables & Types</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                        </div>
+                        <pre><span class="cmt">// Les 3 façons de déclarer</span>
+<span class="kw">const</span> PI = <span class="num">3.14159</span>;      <span class="cmt">// constante (préféré)</span>
+<span class="kw">let</span>   age = <span class="num">25</span>;           <span class="cmt">// variable modifiable</span>
+<span class="kw">var</span>   ancien = <span class="str">"old"</span>;    <span class="cmt">// à éviter</span>
+
+<span class="cmt">// Types primitifs</span>
+<span class="kw">const</span> nom     = <span class="str">"Alice"</span>;       <span class="cmt">// string</span>
+<span class="kw">const</span> score   = <span class="num">42</span>;            <span class="cmt">// number</span>
+<span class="kw">const</span> actif   = <span class="kw">true</span>;          <span class="cmt">// boolean</span>
+<span class="kw">const</span> rien    = <span class="kw">null</span>;          <span class="cmt">// null</span>
+<span class="kw">const</span> inconnu = <span class="kw">undefined</span>;    <span class="cmt">// undefined</span>
+<span class="kw">const</span> grand   = <span class="num">9007199n</span>;     <span class="cmt">// BigInt</span>
+
+<span class="cmt">// Types de référence</span>
+<span class="kw">const</span> tableau = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];
+<span class="kw">const</span> objet   = { <span class="attr">nom</span>: <span class="str">"Bob"</span>, <span class="attr">age</span>: <span class="num">30</span> };
+
+<span class="cmt">// Déstructuration</span>
+<span class="kw">const</span> { nom: prenom, age: annees } = objet;
+<span class="kw">const</span> [premier, deuxieme, ...reste] = tableau;
+
+<span class="cmt">// Template literal</span>
+<span class="kw">const</span> msg = <span class="str">`Bonjour ${nom}, tu as ${age} ans!`</span>;
+
+<span class="cmt">// Spread operator</span>
+<span class="kw">const</span> copie = { ...objet, <span class="attr">ville</span>: <span class="str">"Paris"</span> };
+<span class="kw">const</span> concat = [...tableau, <span class="num">4</span>, <span class="num">5</span>];</pre>
+                    </div>
+                </div>
+
+                <div id="js-fonctions" class="panel-content">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span class="code-lang">JavaScript — Fonctions</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                        </div>
+                        <pre><span class="cmt">// Déclaration (hoistée)</span>
+<span class="kw">function</span> <span class="fn">saluer</span>(nom = <span class="str">"visiteur"</span>) {
+  <span class="kw">return</span> <span class="str">`Bonjour, ${nom}!`</span>;
+}
+
+<span class="cmt">// Expression (arrow function)</span>
+<span class="kw">const</span> <span class="fn">carre</span> = x => x * x;
+<span class="kw">const</span> <span class="fn">somme</span> = (a, b) => a + b;
+
+<span class="cmt">// Rest parameters</span>
+<span class="kw">const</span> <span class="fn">addTout</span> = (...nums) =>
+  nums.<span class="fn">reduce</span>((acc, n) => acc + n, <span class="num">0</span>);
+<span class="fn">addTout</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>); <span class="cmt">// 10</span>
+
+<span class="cmt">// Méthodes de tableau</span>
+<span class="kw">const</span> nums = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];
+
+nums.<span class="fn">map</span>(x => x * <span class="num">2</span>);          <span class="cmt">// [2,4,6,8,10]</span>
+nums.<span class="fn">filter</span>(x => x % <span class="num">2</span> === <span class="num">0</span>); <span class="cmt">// [2,4]</span>
+nums.<span class="fn">reduce</span>((a, x) => a + x, <span class="num">0</span>); <span class="cmt">// 15</span>
+nums.<span class="fn">find</span>(x => x > <span class="num">3</span>);          <span class="cmt">// 4</span>
+
+<span class="cmt">// Closure</span>
+<span class="kw">function</span> <span class="fn">compteur</span>() {
+  <span class="kw">let</span> n = <span class="num">0</span>;
+  <span class="kw">return</span> {
+    <span class="fn">inc</span>: () => ++n,
+    <span class="fn">val</span>: () => n
+  };
+}
+<span class="kw">const</span> c = <span class="fn">compteur</span>();
+c.<span class="fn">inc</span>(); c.<span class="fn">inc</span>(); c.<span class="fn">val</span>(); <span class="cmt">// 2</span>
+
+<span class="cmt">// Classe ES6</span>
+<span class="kw">class</span> <span class="cls">Animal</span> {
+  <span class="fn">constructor</span>(nom) { <span class="kw">this</span>.nom = nom; }
+  <span class="fn">parler</span>() { <span class="kw">return</span> <span class="str">`${this.nom} fait du bruit`</span>; }
+}</pre>
+                    </div>
+                </div>
+
+                <div id="js-dom" class="panel-content">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span class="code-lang">JavaScript — Manipulation du DOM</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                        </div>
+                        <pre><span class="cmt">// Sélectionner des éléments</span>
+<span class="kw">const</span> el   = document.<span class="fn">querySelector</span>(<span class="str">"#monId"</span>);
+<span class="kw">const</span> tous = document.<span class="fn">querySelectorAll</span>(<span class="str">".classe"</span>);
+
+<span class="cmt">// Modifier le contenu</span>
+el.textContent = <span class="str">"Nouveau texte"</span>;
+el.innerHTML   = <span class="str">"&lt;strong&gt;Gras&lt;/strong&gt;"</span>;
+
+<span class="cmt">// Modifier les classes</span>
+el.classList.<span class="fn">add</span>(<span class="str">"actif"</span>);
+el.classList.<span class="fn">remove</span>(<span class="str">"caché"</span>);
+el.classList.<span class="fn">toggle</span>(<span class="str">"ouvert"</span>);
+
+<span class="cmt">// Modifier les styles</span>
+el.style.color = <span class="str">"red"</span>;
+el.style.display = <span class="str">"none"</span>;
+
+<span class="cmt">// Événements</span>
+el.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, (event) => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Cliqué !"</span>, event.target);
+  event.<span class="fn">preventDefault</span>(); <span class="cmt">// stoppe l'action défaut</span>
+});
+
+<span class="cmt">// Créer et insérer des éléments</span>
+<span class="kw">const</span> div = document.<span class="fn">createElement</span>(<span class="str">"div"</span>);
+div.textContent = <span class="str">"Nouveau div"</span>;
+div.classList.<span class="fn">add</span>(<span class="str">"carte"</span>);
+document.body.<span class="fn">appendChild</span>(div);
+
+<span class="cmt">// Délégation d'événements</span>
+document.<span class="fn">querySelector</span>(<span class="str">"ul"</span>)
+  .<span class="fn">addEventListener</span>(<span class="str">"click"</span>, (e) => {
+    <span class="kw">if</span> (e.target.<span class="fn">matches</span>(<span class="str">"li"</span>))
+      e.target.classList.<span class="fn">toggle</span>(<span class="str">"actif"</span>);
+  });</pre>
+                    </div>
+                </div>
+
+                <div id="js-async" class="panel-content">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span class="code-lang">JavaScript — Async / Await & Fetch</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                        </div>
+                        <pre><span class="cmt">// Promise</span>
+<span class="kw">const</span> maPromesse = <span class="kw">new</span> <span class="cls">Promise</span>((resolve, reject) => {
+  <span class="fn">setTimeout</span>(() => <span class="fn">resolve</span>(<span class="str">"Succès!"</span>), <span class="num">1000</span>);
+});
+
+maPromesse
+  .<span class="fn">then</span>(data => <span class="fn">console</span>.<span class="fn">log</span>(data))
+  .<span class="fn">catch</span>(err => <span class="fn">console</span>.<span class="fn">error</span>(err));
+
+<span class="cmt">// async / await — bien plus lisible!</span>
+<span class="kw">async function</span> <span class="fn">chargerUtilisateur</span>(id) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/users/${id}`</span>);
+
+    <span class="kw">if</span> (!response.ok) {
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`HTTP ${response.status}`</span>);
+    }
+
+    <span class="kw">const</span> user = <span class="kw">await</span> response.<span class="fn">json</span>();
+    <span class="kw">return</span> user;
+
+  } <span class="kw">catch</span> (err) {
+    <span class="fn">console</span>.<span class="fn">error</span>(<span class="str">"Erreur:"</span>, err.message);
+    <span class="kw">throw</span> err;
+  }
+}
+
+<span class="cmt">// POST avec fetch</span>
+<span class="kw">async function</span> <span class="fn">creerUser</span>(data) {
+  <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/users"</span>, {
+    method: <span class="str">"POST"</span>,
+    headers: { <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span> },
+    body: <span class="cls">JSON</span>.<span class="fn">stringify</span>(data)
+  });
+  <span class="kw">return</span> res.<span class="fn">json</span>();
+}
+
+<span class="cmt">// Promise.all — parallèle</span>
+<span class="kw">const</span> [users, posts] = <span class="kw">await</span> <span class="cls">Promise</span>.<span class="fn">all</span>([
+  <span class="fn">fetch</span>(<span class="str">"/api/users"</span>).<span class="fn">then</span>(r => r.<span class="fn">json</span>()),
+  <span class="fn">fetch</span>(<span class="str">"/api/posts"</span>).<span class="fn">then</span>(r => r.<span class="fn">json</span>())
+]);</pre>
+                    </div>
+                </div>
+
+                <!-- JS Demo -->
+                <div id="js-demo" class="panel-content">
+                    <div class="demo-area">
+                        <div class="demo-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span>Compteur interactif — JavaScript en action</span>
+                        </div>
+                        <div class="demo-body">
+                            <div class="js-demo">
+                                <div class="counter-display" id="counterDisplay">0</div>
+                                <div class="counter-btns">
+                                    <button class="btn btn-secondary" onclick="changeCounter(-10)">−10</button>
+                                    <button class="btn btn-secondary" onclick="changeCounter(-1)">−1</button>
+                                    <button class="btn btn-danger" onclick="resetCounter()">Reset</button>
+                                    <button class="btn btn-primary" onclick="changeCounter(1)">+1</button>
+                                    <button class="btn btn-primary" onclick="changeCounter(10)">+10</button>
+                                </div>
+                                <div id="counterMsg"
+                                    style="font-family: var(--font-code); font-size: 0.8rem; color: var(--gray); min-height: 1.2em;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ══════════════════════════════════════
+     COMPARISON
+══════════════════════════════════════ -->
+    <section>
+        <div class="section-header reveal">
+            <div class="section-tag">Vue d'ensemble</div>
+            <h2 class="section-title">Les 3 piliers comparés</h2>
+        </div>
+        <div class="comparison reveal">
+            <div class="cmp-head t-html">
+                <h3>HTML</h3>
+                <p>Quoi afficher</p>
+            </div>
+            <div class="cmp-head t-css">
+                <h3>CSS</h3>
+                <p>Comment le rendre beau</p>
+            </div>
+            <div class="cmp-head t-js">
+                <h3>JavaScript</h3>
+                <p>Comment le rendre vivant</p>
+            </div>
+            <div class="cmp-col">
+                <div class="cmp-item" style="color:var(--html)"><span></span>Structure & contenu</div>
+                <div class="cmp-item" style="color:var(--html)"><span></span>Balises sémantiques</div>
+                <div class="cmp-item" style="color:var(--html)"><span></span>Formulaires & inputs</div>
+                <div class="cmp-item" style="color:var(--html)"><span></span>Liens & navigation</div>
+                <div class="cmp-item" style="color:var(--html)"><span></span>Images & médias</div>
+                <div class="cmp-item" style="color:var(--html)"><span></span>Tableaux de données</div>
+                <div class="cmp-item" style="color:var(--html)"><span></span>SEO & accessibilité</div>
+            </div>
+            <div class="cmp-col">
+                <div class="cmp-item" style="color:var(--css)"><span></span>Couleurs & typographie</div>
+                <div class="cmp-item" style="color:var(--css)"><span></span>Flexbox & Grid</div>
+                <div class="cmp-item" style="color:var(--css)"><span></span>Animations & transitions</div>
+                <div class="cmp-item" style="color:var(--css)"><span></span>Responsive (media queries)</div>
+                <div class="cmp-item" style="color:var(--css)"><span></span>Variables CSS</div>
+                <div class="cmp-item" style="color:var(--css)"><span></span>Effets visuels</div>
+                <div class="cmp-item" style="color:var(--css)"><span></span>Pseudo-éléments</div>
+            </div>
+            <div class="cmp-col">
+                <div class="cmp-item" style="color:var(--js)"><span></span>Interactivité & logique</div>
+                <div class="cmp-item" style="color:var(--js)"><span></span>Manipulation du DOM</div>
+                <div class="cmp-item" style="color:var(--js)"><span></span>Appels API (fetch)</div>
+                <div class="cmp-item" style="color:var(--js)"><span></span>Gestion d'événements</div>
+                <div class="cmp-item" style="color:var(--js)"><span></span>Stockage local</div>
+                <div class="cmp-item" style="color:var(--js)"><span></span>Validation de formulaires</div>
+                <div class="cmp-item" style="color:var(--js)"><span></span>Animations dynamiques</div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ══════════════════════════════════════
+     QUIZ
+══════════════════════════════════════ -->
+    <section id="quiz-section">
+        <div class="section-header reveal">
+            <div class="section-tag">Testez vos connaissances</div>
+            <h2 class="section-title">Quiz interactif — 150 questions</h2>
+        </div>
+        <div class="quiz-container reveal">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.5rem;justify-content:center;">
+                <button id="fAll" onclick="setFilter('Tous')"
+                    style="padding:8px 22px;border-radius:999px;font-family:var(--font-code);font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.3s;border:1px solid var(--white);background:var(--white);color:var(--bg);">Tous
+                    (150)</button>
+                <button id="fHTML" onclick="setFilter('HTML')"
+                    style="padding:8px 22px;border-radius:999px;font-family:var(--font-code);font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.3s;border:1px solid rgba(227,76,38,0.5);background:rgba(227,76,38,0.1);color:var(--html);">HTML
+                    (50)</button>
+                <button id="fCSS" onclick="setFilter('CSS')"
+                    style="padding:8px 22px;border-radius:999px;font-family:var(--font-code);font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.3s;border:1px solid rgba(38,77,228,0.5);background:rgba(38,77,228,0.1);color:var(--css);">CSS
+                    (50)</button>
+                <button id="fJS" onclick="setFilter('JavaScript')"
+                    style="padding:8px 22px;border-radius:999px;font-family:var(--font-code);font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.3s;border:1px solid rgba(247,202,24,0.5);background:rgba(247,202,24,0.1);color:var(--js);">JavaScript
+                    (50)</button>
+            </div>
+            <div class="quiz-progress">
+                <div class="quiz-bar">
+                    <div class="quiz-bar-fill" id="quizBar" style="width:0%"></div>
+                </div>
+                <div class="quiz-count" id="quizCount">1 / 150</div>
+            </div>
+            <div id="quizArea"></div>
+            <div class="quiz-score" id="quizScore">
+                <div class="score-circle" id="scoreCircle">
+                    <div class="score-num" id="scoreNum">0/150</div>
+                </div>
+                <h3 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;margin-bottom:0.5rem"
+                    id="scoreTitle">Résultat</h3>
+                <p style="color:var(--gray);margin-bottom:1.5rem" id="scoreMsg"></p>
+                <button class="btn btn-primary" onclick="restartQuiz()">Recommencer</button>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ══════════════════════════════════════
+     CHEAT SHEET
+══════════════════════════════════════ -->
+    <section id="cheat-section">
+        <div class="section-header reveal">
+            <div class="section-tag">Référence rapide</div>
+            <h2 class="section-title">Cheat Sheet</h2>
+        </div>
+        <div class="cheatsheet-grid">
+            <div class="cheat-card t-html reveal">
+                <div class="cheat-card-head">HTML — Balises clés</div>
+                <pre><span class="tag">&lt;h1&gt;</span>Titre 1<span class="tag">&lt;/h1&gt;</span>    <span class="cmt">← h1 à h6</span>
+<span class="tag">&lt;p&gt;</span>Paragraphe<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;a href</span>=<span class="str">"url"</span><span class="tag">&gt;</span>Lien<span class="tag">&lt;/a&gt;</span>
+<span class="tag">&lt;img src</span>=<span class="str">"img.jpg"</span> <span class="tag">alt</span>=<span class="str">"desc"</span><span class="tag">/&gt;</span>
+<span class="tag">&lt;div&gt;</span> <span class="tag">&lt;span&gt;</span> <span class="tag">&lt;section&gt;</span>
+<span class="tag">&lt;ul&gt;&lt;li&gt;</span>Item<span class="tag">&lt;/li&gt;&lt;/ul&gt;</span>
+<span class="tag">&lt;input type</span>=<span class="str">"text"</span> <span class="tag">required/&gt;</span>
+<span class="tag">&lt;button&gt;</span>Cliquer<span class="tag">&lt;/button&gt;</span></pre>
+            </div>
+            <div class="cheat-card t-css reveal">
+                <div class="cheat-card-head">CSS — Propriétés essentielles</div>
+                <pre><span class="sel">el</span> { <span class="prop">color</span>: <span class="val">#fff</span>; <span class="prop">background</span>: <span class="val">#000</span>; }
+<span class="sel">el</span> { <span class="prop">font-size</span>: <span class="val">1rem</span>; <span class="prop">font-weight</span>: <span class="val">700</span>; }
+<span class="sel">el</span> { <span class="prop">padding</span>: <span class="val">1rem</span>; <span class="prop">margin</span>: <span class="val">0 auto</span>; }
+<span class="sel">el</span> { <span class="prop">display</span>: <span class="val">flex</span>; <span class="prop">gap</span>: <span class="val">1rem</span>; }
+<span class="sel">el</span> { <span class="prop">display</span>: <span class="val">grid</span>; <span class="prop">grid-template-columns</span>: <span class="val">1fr 1fr</span>; }
+<span class="sel">el</span> { <span class="prop">position</span>: <span class="val">absolute</span>; <span class="prop">top</span>: <span class="val">0</span>; <span class="prop">left</span>: <span class="val">0</span>; }
+<span class="sel">el</span> { <span class="prop">transition</span>: <span class="val">all 0.3s ease</span>; }
+<span class="sel">el</span> { <span class="prop">border-radius</span>: <span class="val">8px</span>; <span class="prop">overflow</span>: <span class="val">hidden</span>; }</pre>
+            </div>
+            <div class="cheat-card t-js reveal">
+                <div class="cheat-card-head">JS — Syntaxe essentielle</div>
+                <pre><span class="kw">const</span> x = <span class="num">10</span>; <span class="kw">let</span> y = <span class="num">20</span>;
+<span class="kw">const</span> fn = (a, b) => a + b;
+<span class="kw">const</span> msg = <span class="str">`Hello ${name}`</span>;
+arr.<span class="fn">map</span>(x => x*<span class="num">2</span>).<span class="fn">filter</span>(x => x><span class="num">5</span>);
+document.<span class="fn">querySelector</span>(<span class="str">"#id"</span>);
+el.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, fn);
+<span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">fetch</span>(url).<span class="fn">then</span>(r=>r.<span class="fn">json</span>());
+<span class="cls">JSON</span>.<span class="fn">stringify</span>(obj); <span class="cls">JSON</span>.<span class="fn">parse</span>(str);</pre>
+            </div>
+            <div class="cheat-card t-html reveal">
+                <div class="cheat-card-head">HTML — Balises sémantiques</div>
+                <pre><span class="tag">&lt;header&gt;</span>   <span class="cmt">← en-tête</span>
+<span class="tag">&lt;nav&gt;</span>      <span class="cmt">← navigation</span>
+<span class="tag">&lt;main&gt;</span>     <span class="cmt">← contenu principal</span>
+<span class="tag">&lt;section&gt;</span>  <span class="cmt">← section thématique</span>
+<span class="tag">&lt;article&gt;</span>  <span class="cmt">← contenu autonome</span>
+<span class="tag">&lt;aside&gt;</span>    <span class="cmt">← barre latérale</span>
+<span class="tag">&lt;footer&gt;</span>   <span class="cmt">← pied de page</span>
+<span class="tag">&lt;figure&gt;</span>   <span class="cmt">← illustration + légende</span></pre>
+            </div>
+            <div class="cheat-card t-css reveal">
+                <div class="cheat-card-head">CSS — Media queries</div>
+                <pre><span class="cmt">/* Mobile first */</span>
+<span class="sel">@media (min-width: 480px)</span>  { <span class="cmt">/* sm */</span> }
+<span class="sel">@media (min-width: 768px)</span>  { <span class="cmt">/* md */</span> }
+<span class="sel">@media (min-width: 1024px)</span> { <span class="cmt">/* lg */</span> }
+<span class="sel">@media (min-width: 1280px)</span> { <span class="cmt">/* xl */</span> }
+
+<span class="cmt">/* Thème sombre */</span>
+<span class="sel">@media (prefers-color-scheme: dark)</span> {
+  <span class="sel">:root</span> { <span class="prop">--bg</span>: <span class="val">#000</span>; }
+}
+
+<span class="cmt">/* Unités clamp() */</span>
+<span class="prop">font-size</span>: <span class="val">clamp(1rem, 3vw, 2rem)</span>;</pre>
+            </div>
+            <div class="cheat-card t-js reveal">
+                <div class="cheat-card-head">JS — Tableaux & Objets</div>
+                <pre><span class="cmt">// Tableaux</span>
+arr.<span class="fn">push</span>(x); arr.<span class="fn">pop</span>(); arr.<span class="fn">shift</span>();
+arr.<span class="fn">includes</span>(x); arr.<span class="fn">indexOf</span>(x);
+arr.<span class="fn">slice</span>(<span class="num">1</span>,<span class="num">3</span>); arr.<span class="fn">splice</span>(<span class="num">1</span>,<span class="num">1</span>);
+[...arr1, ...arr2]; <span class="cmt">// fusion</span>
+
+<span class="cmt">// Objets</span>
+<span class="cls">Object</span>.<span class="fn">keys</span>(obj);  <span class="cls">Object</span>.<span class="fn">values</span>(obj);
+<span class="cls">Object</span>.<span class="fn">entries</span>(obj); <span class="cls">Object</span>.<span class="fn">assign</span>({}, obj);
+<span class="kw">const</span> { a, b } = obj; <span class="cmt">// déstructuration</span>
+<span class="kw">const</span> clone = { ...obj, newProp: <span class="str">"val"</span> };</pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     IDE EN LIGNE
+══════════════════════════════════════ -->
+    <section id="ide-section">
+        <div class="ide-header reveal">
+            <h2>IDE <span
+                    style="background: linear-gradient(135deg,#6366f1,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">en
+                    ligne</span></h2>
+            <p>Écris et exécute du code HTML, CSS ou JavaScript directement dans ton navigateur.</p>
+        </div>
+        <div class="ide-tabs reveal">
+            <button class="ide-tab-btn ide-html" onclick="switchIDE('html')">⬡ HTML</button>
+            <button class="ide-tab-btn ide-css" onclick="switchIDE('css')">✦ CSS</button>
+            <button class="ide-tab-btn ide-js" onclick="switchIDE('js')">⚡ JavaScript</button>
+        </div>
+
+        <!-- HTML IDE -->
+        <div class="ide-wrapper active" id="ide-html">
+            <div class="ide-toolbar">
+                <div class="ide-toolbar-dots"><span></span><span></span><span></span></div>
+                <span>HTML Editor</span>
+                <button class="ide-run-btn" onclick="runIDE('html')">▶ Exécuter</button>
+            </div>
+            <!-- Mobile panel toggle -->
+            <div class="ide-panel-toggle" id="toggle-html">
+                <button class="active-panel" onclick="showPanel('html','editor')">📝 Éditeur</button>
+                <button onclick="showPanel('html','preview')">👁 Aperçu</button>
+            </div>
+            <div class="ide-body show-editor" id="body-html">
+                <div class="ide-editor-pane">
+                    <div class="ide-editor-label">📝 Code HTML</div>
+                    <textarea class="ide-textarea" id="code-html" spellcheck="false" autocorrect="off"
+                        autocapitalize="off"><!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Ma page</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f0f4ff; }
+    h1 { color: #e34c26; }
+    p  { color: #333; }
+  </style>
+</head>
+<body>
+  <h1>Bonjour le monde 👋</h1>
+  <p>Modifie ce code et clique sur <strong>Exécuter</strong> !</p>
+  <ul>
+    <li>HTML structure la page</li>
+    <li>CSS la stylise</li>
+    <li>JavaScript l'anime</li>
+  </ul>
+</body>
+</html></textarea>
+                    <div class="ide-shortcuts">
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-html','<div></div>')">div</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-html','<p></p>')">p</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-html','<h1></h1>')">h1</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-html','<span></span>')">span</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-html','<a href=\" \"></a>')">a</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-html','<img src=\" \"
+                            alt=\"\">')">img</button>
+                        <button class="ide-shortcut-btn"
+                            onclick="insertAt('code-html','<ul>\n  <li></li>\n</ul>')">ul</button>
+                        <button class="ide-shortcut-btn"
+                            onclick="insertAt('code-html','<button></button>')">button</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-html','  ')">⇥ tab</button>
+                    </div>
+                </div>
+                <div class="ide-preview-pane">
+                    <div class="ide-preview-label">👁 Aperçu</div>
+                    <iframe class="ide-preview-frame" id="preview-html"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- CSS IDE -->
+        <div class="ide-wrapper" id="ide-css">
+            <div class="ide-toolbar">
+                <div class="ide-toolbar-dots"><span></span><span></span><span></span></div>
+                <span>CSS Editor</span>
+                <button class="ide-run-btn" onclick="runIDE('css')">▶ Exécuter</button>
+            </div>
+            <div class="ide-panel-toggle" id="toggle-css">
+                <button class="active-panel" onclick="showPanel('css','editor')">🎨 Éditeur</button>
+                <button onclick="showPanel('css','preview')">👁 Aperçu</button>
+            </div>
+            <div class="ide-body show-editor" id="body-css">
+                <div class="ide-editor-pane">
+                    <div class="ide-editor-label">🎨 Code CSS</div>
+                    <textarea class="ide-textarea" id="code-css" spellcheck="false" autocorrect="off"
+                        autocapitalize="off">/* Modifie ces styles et clique Exécuter */
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 2rem 3rem;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+h1 { color: #264de4; font-size: 2rem; }
+p  { color: #666; margin-top: 0.5rem; }
+button {
+  margin-top: 1rem;
+  padding: 10px 24px;
+  background: #264de4;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+button:hover { background: #1a35b5; }</textarea>
+                    <div class="ide-shortcuts">
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-css','{ }')">{ }</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-css',': ;')">: ;</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-css','color: #')">color</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-css','background: ')">bg</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-css','margin: ')">margin</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-css','padding: ')">padding</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-css','display: flex;')">flex</button>
+                        <button class="ide-shortcut-btn"
+                            onclick="insertAt('code-css','border-radius: ')">radius</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-css','  ')">⇥ tab</button>
+                    </div>
+                </div>
+                <div class="ide-preview-pane">
+                    <div class="ide-preview-label">👁 Aperçu</div>
+                    <iframe class="ide-preview-frame" id="preview-css"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- JS IDE -->
+        <div class="ide-wrapper" id="ide-js">
+            <div class="ide-toolbar">
+                <div class="ide-toolbar-dots"><span></span><span></span><span></span></div>
+                <span>JavaScript Editor</span>
+                <button class="ide-run-btn" onclick="runIDE('js')">▶ Exécuter</button>
+            </div>
+            <div class="ide-panel-toggle" id="toggle-js">
+                <button class="active-panel" onclick="showPanel('js','editor')">⚡ Éditeur</button>
+                <button onclick="showPanel('js','preview')">🖥 Console</button>
+            </div>
+            <div class="ide-body show-editor" id="body-js">
+                <div class="ide-editor-pane">
+                    <div class="ide-editor-label">⚡ Code JavaScript</div>
+                    <textarea class="ide-textarea" id="code-js" spellcheck="false" autocorrect="off"
+                        autocapitalize="off">// Clique sur Exécuter pour voir le résultat !
+
+const nombres = [3, 7, 1, 9, 4, 6, 2, 8, 5];
+
+// Filtrer les pairs
+const pairs = nombres.filter(n => n % 2 === 0);
+console.log('Pairs :', pairs);
+
+// Doubler chaque nombre
+const doubles = nombres.map(n => n * 2);
+console.log('Doubles :', doubles);
+
+// Calculer la somme
+const somme = nombres.reduce((acc, n) => acc + n, 0);
+console.log('Somme :', somme);
+
+// Trier
+const triés = [...nombres].sort((a, b) => a - b);
+console.log('Triés :', triés);
+
+// Arrow function
+const saluer = (nom) => `Bonjour, ${nom} !`;
+console.log(saluer('Dev'));
+
+// Promesse simple
+const attendre = (ms) => new Promise(res => setTimeout(res, ms));
+attendre(100).then(() => console.log('✓ Promesse résolue'));</textarea>
+                    <div class="ide-shortcuts">
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-js','console.log()')">log</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-js','const  = ')">const</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-js','let  = ')">let</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-js','() => {}')">arrow</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-js','if () {\n  \n}')">if</button>
+                        <button class="ide-shortcut-btn"
+                            onclick="insertAt('code-js','for (let i=0; i<; i++) {\n  \n}')">for</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-js','.map(x => x)')">map</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-js','.filter(x => x)')">filter</button>
+                        <button class="ide-shortcut-btn" onclick="insertAt('code-js','  ')">⇥ tab</button>
+                    </div>
+                </div>
+                <div class="ide-preview-pane">
+                    <div class="ide-preview-label">🖥 Console</div>
+                    <iframe class="ide-preview-frame" id="preview-js" style="background:#1a1a2e;"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+    <footer>
+        <div class="footer-title">Bonne chance<span class="dot">.</span></div>
+        <p class="footer-sub">HTML · CSS · JavaScript — les fondations de tout le web moderne.</p>
+        <div class="footer-links">
+            <a href="https://developer.mozilla.org" target="_blank" rel="noopener">MDN Web Docs</a>
+            <a href="https://javascript.info" target="_blank" rel="noopener">javascript.info</a>
+            <a href="https://css-tricks.com" target="_blank" rel="noopener">CSS-Tricks</a>
+            <a href="https://caniuse.com" target="_blank" rel="noopener">Can I Use</a>
+            <a href="https://web.dev" target="_blank" rel="noopener">web.dev</a>
+        </div>
+        <p class="footer-copy">WEBDEV GUIDE · HTML · CSS · JAVASCRIPT</p>
+    </footer>
+
+    <!-- BACK TO TOP -->
+    <button class="btt" id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+        aria-label="Retour en haut">↑</button>
+
+    <!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+    <script>
+        // ─── NAVBAR ───────────────────────────────
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function toggleMenu() {
+            const burger = document.getElementById('hamburger');
+            const menu = document.getElementById('mobile-menu');
+            burger.classList.toggle('open');
+            menu.classList.toggle('open');
+        }
+
+        // Update active nav tab on scroll
+        window.addEventListener('scroll', () => {
+            const sections = ['html-section', 'css-section', 'js-section', 'quiz-section', 'cheat-section', 'ide-section'];
+            const labels = ['HTML', 'CSS', 'JavaScript', 'Quiz', 'Cheat Sheet'];
+            const tabs = document.querySelectorAll('.navbar-tabs .nav-tab');
+            const scroll = window.scrollY + 120;
+
+            sections.forEach((id, i) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (scroll >= el.offsetTop && scroll < el.offsetTop + el.offsetHeight) {
+                    tabs.forEach(t => { t.className = 'nav-tab'; });
+                    const colorClass = ['active-html', 'active-css', 'active-js', '', ''][i] || '';
+                    if (colorClass) tabs[i].classList.add(colorClass);
+                }
+            });
+
+            // Back to top
+            document.getElementById('btt').classList.toggle('visible', window.scrollY > 500);
+        });
+
+        // ─── PANEL TABS ────────────────────────────
+        function switchTab(panel, tab) {
+            // Hide all contents in this panel
+            const allContents = document.querySelectorAll(`#${panel}-${tab}`);
+            const parentPanel = allContents[0]?.closest('.tech-panel');
+            if (!parentPanel) return;
+
+            parentPanel.querySelectorAll('.panel-content').forEach(c => c.classList.remove('active'));
+            parentPanel.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+
+            const content = parentPanel.querySelector(`#${panel}-${tab}`);
+            if (content) {
+                content.classList.add('active');
+                // Trigger progress bar animations
+                content.querySelectorAll('.progress-fill').forEach(bar => {
+                    setTimeout(() => bar.classList.add('animated'), 50);
+                });
+            }
+
+            // Find clicked tab
+            const tabs = parentPanel.querySelectorAll('.ptab');
+            const tabNames = { html: ['intro', 'structure', 'balises', 'formulaires', 'demo'], css: ['intro', 'selecteurs', 'flexbox', 'grid', 'demo'], js: ['intro', 'variables', 'fonctions', 'dom', 'async', 'demo'] };
+            const idx = (tabNames[panel] || []).indexOf(tab);
+            if (tabs[idx]) tabs[idx].classList.add('active');
+        }
+
+        // ─── COPY CODE ─────────────────────────────
+        function copyCode(btn) {
+            const pre = btn.closest('.code-block').querySelector('pre');
+            const text = pre.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = 'Copié !';
+                btn.classList.add('copied');
+                setTimeout(() => { btn.textContent = 'Copier'; btn.classList.remove('copied'); }, 2000);
+            });
+        }
+
+        // ─── CSS DEMO ──────────────────────────────
+        function updateCssDemo() {
+            const box = document.getElementById('cssBox');
+            const radius = document.getElementById('cssRadius').value;
+            const rotate = document.getElementById('cssRotate').value;
+            const scale = document.getElementById('cssScale').value;
+            const color = document.getElementById('cssColor').value;
+
+            box.style.borderRadius = radius + 'px';
+            box.style.transform = `rotate(${rotate}deg) scale(${scale / 100})`;
+            box.style.background = color;
+            box.style.boxShadow = `0 20px 60px ${color}55`;
+        }
+
+        // ─── JS COUNTER ────────────────────────────
+        let counterVal = 0;
+
+        function changeCounter(delta) {
+            counterVal += delta;
+            const display = document.getElementById('counterDisplay');
+            const msg = document.getElementById('counterMsg');
+            display.textContent = counterVal;
+
+            // Color feedback
+            if (counterVal > 0) display.style.color = 'var(--js)';
+            else if (counterVal < 0) display.style.color = 'var(--html)';
+            else display.style.color = 'var(--gray)';
+
+            // Bump animation
+            display.classList.remove('bump');
+            void display.offsetWidth;
+            display.classList.add('bump');
+            setTimeout(() => display.classList.remove('bump'), 150);
+
+            // Message
+            if (counterVal === 0) msg.textContent = 'Zéro — ni positif ni négatif.';
+            else if (counterVal === 42) msg.textContent = '🎉 42 — La réponse à tout !';
+            else if (counterVal === 100) msg.textContent = '💯 Le maximum de la classe !';
+            else if (counterVal < -50) msg.textContent = '📉 Dans le négatif profond...';
+            else if (counterVal > 999) msg.textContent = '🚀 À l\'infini et au-delà !';
+            else msg.textContent = '';
+        }
+
+        function resetCounter() {
+            counterVal = 0;
+            const display = document.getElementById('counterDisplay');
+            display.textContent = '0';
+            display.style.color = 'var(--gray)';
+            document.getElementById('counterMsg').textContent = 'Remis à zéro.';
+            setTimeout(() => document.getElementById('counterMsg').textContent = '', 1500);
+        }
+
+        // ─── QUIZ — 150 QUESTIONS ──────────────────
+        const allQuizData = [
+            // ══════════════ HTML (50) ══════════════
+            { topic: 'HTML', q: 'Quelle balise crée un lien hypertexte ?', opts: ['&lt;link&gt;', '&lt;a href&gt;', '&lt;url&gt;', '&lt;href&gt;'], ans: 1, exp: 'La balise &lt;a href="..."&gt; crée un lien. &lt;link&gt; est réservée au &lt;head&gt; pour les feuilles de style.' },
+            { topic: 'HTML', q: 'Quel attribut rend un champ obligatoire ?', opts: ['mandatory', 'obligatory', 'required', 'validate'], ans: 2, exp: 'L\'attribut "required" empêche la soumission si le champ est vide. Il est natif HTML5.' },
+            { topic: 'HTML', q: 'Quelle balise définit le titre affiché dans l\'onglet du navigateur ?', opts: ['&lt;head&gt;', '&lt;title&gt;', '&lt;h1&gt;', '&lt;meta&gt;'], ans: 1, exp: '&lt;title&gt; dans le &lt;head&gt; définit le titre de l\'onglet et est crucial pour le SEO.' },
+            { topic: 'HTML', q: 'Quelle balise est auto-fermante pour insérer une image ?', opts: ['&lt;image /&gt;', '&lt;img src /&gt;', '&lt;photo /&gt;', '&lt;pic /&gt;'], ans: 1, exp: '&lt;img src="..." alt="..."&gt; est la balise image, auto-fermante. L\'attribut alt est obligatoire pour l\'accessibilité.' },
+            { topic: 'HTML', q: 'Quelle balise sémantique représente le contenu principal de la page ?', opts: ['&lt;div&gt;', '&lt;body&gt;', '&lt;main&gt;', '&lt;section&gt;'], ans: 2, exp: '&lt;main&gt; indique le contenu principal unique de la page, améliorant l\'accessibilité et le SEO.' },
+            { topic: 'HTML', q: 'Quel attribut d\'image est important pour l\'accessibilité ?', opts: ['src', 'href', 'alt', 'title'], ans: 2, exp: 'L\'attribut "alt" fournit une description textuelle de l\'image pour les lecteurs d\'écran et en cas d\'échec de chargement.' },
+            { topic: 'HTML', q: 'Quelle balise crée une liste ordonnée (numérotée) ?', opts: ['&lt;ul&gt;', '&lt;list&gt;', '&lt;ol&gt;', '&lt;dl&gt;'], ans: 2, exp: '&lt;ol&gt; (ordered list) crée une liste numérotée. &lt;ul&gt; (unordered list) crée une liste à puces.' },
+            { topic: 'HTML', q: 'Quelle balise HTML5 représente un article autonome ?', opts: ['&lt;section&gt;', '&lt;div&gt;', '&lt;article&gt;', '&lt;aside&gt;'], ans: 2, exp: '&lt;article&gt; représente un contenu autonome et redistribuable (article de blog, commentaire, widget).' },
+            { topic: 'HTML', q: 'Comment insérer un commentaire en HTML ?', opts: ['// commentaire', '/* commentaire */', '&lt;!-- commentaire --&gt;', '# commentaire'], ans: 2, exp: 'Les commentaires HTML s\'écrivent entre &lt;!-- et --&gt;. Ils ne sont pas affichés dans le navigateur.' },
+            { topic: 'HTML', q: 'Quel attribut spécifie la cible d\'ouverture d\'un lien ?', opts: ['href', 'rel', 'target', 'open'], ans: 2, exp: 'L\'attribut "target" définit où ouvrir le lien. target="_blank" ouvre dans un nouvel onglet.' },
+            { topic: 'HTML', q: 'Quelle balise représente la navigation principale ?', opts: ['&lt;menu&gt;', '&lt;nav&gt;', '&lt;header&gt;', '&lt;ul&gt;'], ans: 1, exp: '&lt;nav&gt; est la balise sémantique HTML5 pour la navigation principale du site.' },
+            { topic: 'HTML', q: 'Quel type d\'input crée une case à cocher ?', opts: ['type="box"', 'type="tick"', 'type="checkbox"', 'type="check"'], ans: 2, exp: '&lt;input type="checkbox"&gt; crée une case à cocher. Elle peut être cochée par défaut avec l\'attribut "checked".' },
+            { topic: 'HTML', q: 'Quelle balise regroupe des options dans un formulaire ?', opts: ['&lt;fieldgroup&gt;', '&lt;optgroup&gt;', '&lt;groupopt&gt;', '&lt;selectgroup&gt;'], ans: 1, exp: '&lt;optgroup label="..."&gt; regroupe les options d\'un &lt;select&gt; sous un libellé.' },
+            { topic: 'HTML', q: 'Quelle balise HTML5 joue de la vidéo en natif ?', opts: ['&lt;media&gt;', '&lt;embed&gt;', '&lt;video&gt;', '&lt;movie&gt;'], ans: 2, exp: '&lt;video src="..." controls&gt;&lt;/video&gt; joue des vidéos nativement sans plugin.' },
+            { topic: 'HTML', q: 'Quelle est la valeur correcte de l\'attribut "charset" pour UTF-8 ?', opts: ['charset="utf-8"', 'charset="unicode"', 'charset="UTF-8"', 'Les deux A et C sont corrects'], ans: 3, exp: 'UTF-8 et utf-8 sont tous deux acceptés par les navigateurs. UTF-8 couvre tous les caractères mondiaux.' },
+            { topic: 'HTML', q: 'Quelle balise définit le pied de page ?', opts: ['&lt;bottom&gt;', '&lt;foot&gt;', '&lt;footer&gt;', '&lt;end&gt;'], ans: 2, exp: '&lt;footer&gt; contient les informations de bas de page : copyright, liens légaux, contact.' },
+            { topic: 'HTML', q: 'Quelle balise crée un tableau en HTML ?', opts: ['&lt;grid&gt;', '&lt;table&gt;', '&lt;tab&gt;', '&lt;tbl&gt;'], ans: 1, exp: '&lt;table&gt; crée un tableau. Il se compose de &lt;tr&gt; (lignes), &lt;td&gt; (cellules), &lt;th&gt; (en-têtes).' },
+            { topic: 'HTML', q: 'Quel attribut du formulaire définit la méthode d\'envoi ?', opts: ['action', 'type', 'method', 'send'], ans: 2, exp: 'L\'attribut "method" définit GET (données dans l\'URL) ou POST (données dans le corps de la requête).' },
+            { topic: 'HTML', q: 'Quelle balise lie une feuille de style externe ?', opts: ['&lt;style src&gt;', '&lt;css&gt;', '&lt;link rel="stylesheet"&gt;', '&lt;script type="css"&gt;'], ans: 2, exp: '&lt;link rel="stylesheet" href="style.css"&gt; dans le &lt;head&gt; lie un fichier CSS externe.' },
+            { topic: 'HTML', q: 'Quelle balise crée un saut de ligne forcé ?', opts: ['&lt;lb&gt;', '&lt;nl&gt;', '&lt;br&gt;', '&lt;newline&gt;'], ans: 2, exp: '&lt;br&gt; (break) insère un saut de ligne. C\'est une balise auto-fermante sans contenu.' },
+            { topic: 'HTML', q: 'Quelle balise HTML est utilisée pour le code informatique inline ?', opts: ['&lt;code&gt;', '&lt;pre&gt;', '&lt;kbd&gt;', '&lt;samp&gt;'], ans: 0, exp: '&lt;code&gt; représente du code informatique inline. &lt;pre&gt; préserve la mise en forme (espaces, retours ligne).' },
+            { topic: 'HTML', q: 'Quel attribut permet de désactiver un bouton ?', opts: ['blocked', 'inactive', 'disabled', 'off'], ans: 2, exp: 'L\'attribut "disabled" désactive un élément de formulaire (input, button, select). Il ne peut plus être interagi.' },
+            { topic: 'HTML', q: 'Quelle balise représente un contenu mis en valeur (gras sémantique) ?', opts: ['&lt;b&gt;', '&lt;strong&gt;', '&lt;em&gt;', '&lt;mark&gt;'], ans: 1, exp: '&lt;strong&gt; indique une importance forte (sémantique). &lt;b&gt; est juste visuel sans signification sémantique.' },
+            { topic: 'HTML', q: 'Quelle balise HTML5 joue de l\'audio ?', opts: ['&lt;sound&gt;', '&lt;music&gt;', '&lt;audio&gt;', '&lt;mp3&gt;'], ans: 2, exp: '&lt;audio src="..." controls&gt;&lt;/audio&gt; intègre un lecteur audio natif.' },
+            { topic: 'HTML', q: 'Quel type d\'input affiche un curseur de sélection de valeur ?', opts: ['type="slider"', 'type="range"', 'type="scale"', 'type="cursor"'], ans: 1, exp: '&lt;input type="range" min="0" max="100"&gt; crée un curseur pour choisir une valeur entre min et max.' },
+            { topic: 'HTML', q: 'Quelle balise englobe le contenu principal du document visible ?', opts: ['&lt;html&gt;', '&lt;head&gt;', '&lt;body&gt;', '&lt;content&gt;'], ans: 2, exp: '&lt;body&gt; contient tout le contenu visible de la page. &lt;head&gt; contient les métadonnées non visibles.' },
+            { topic: 'HTML', q: 'Quel attribut de &lt;meta&gt; configure le viewport pour le responsive ?', opts: ['screen', 'device', 'viewport', 'responsive'], ans: 2, exp: '&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt; est essentiel pour le responsive design.' },
+            { topic: 'HTML', q: 'Quelle balise crée un menu déroulant ?', opts: ['&lt;dropdown&gt;', '&lt;list&gt;', '&lt;choose&gt;', '&lt;select&gt;'], ans: 3, exp: '&lt;select&gt; crée un menu déroulant. Les choix sont définis avec &lt;option value="..."&gt;.' },
+            { topic: 'HTML', q: 'Quelle balise délimite un en-tête de section ou de page ?', opts: ['&lt;head&gt;', '&lt;top&gt;', '&lt;header&gt;', '&lt;banner&gt;'], ans: 2, exp: '&lt;header&gt; représente l\'en-tête d\'une page ou d\'une section. Différent de &lt;head&gt; qui contient les métadonnées.' },
+            { topic: 'HTML', q: 'Quelle balise crée une ligne horizontale séparatrice ?', opts: ['&lt;line&gt;', '&lt;rule&gt;', '&lt;separator&gt;', '&lt;hr&gt;'], ans: 3, exp: '&lt;hr&gt; (horizontal rule) crée une ligne séparatrice. C\'est une balise auto-fermante.' },
+            { topic: 'HTML', q: 'Quel attribut associe un &lt;label&gt; à un input ?', opts: ['name', 'id avec for', 'class', 'bind'], ans: 1, exp: 'L\'attribut "for" du &lt;label&gt; doit correspondre à l\'attribut "id" de l\'input pour les associer.' },
+            { topic: 'HTML', q: 'Quelle balise HTML5 représente le contenu secondaire (barre latérale) ?', opts: ['&lt;sidebar&gt;', '&lt;panel&gt;', '&lt;aside&gt;', '&lt;secondary&gt;'], ans: 2, exp: '&lt;aside&gt; représente un contenu tangentiellement lié au contenu principal (sidebar, note, publicité).' },
+            { topic: 'HTML', q: 'Quel input type crée un sélecteur de couleur ?', opts: ['type="palette"', 'type="rgb"', 'type="color"', 'type="picker"'], ans: 2, exp: '&lt;input type="color"&gt; affiche un sélecteur de couleur natif du navigateur.' },
+            { topic: 'HTML', q: 'Quelle balise définit un terme dans une liste de définitions ?', opts: ['&lt;term&gt;', '&lt;dt&gt;', '&lt;dd&gt;', '&lt;def&gt;'], ans: 1, exp: 'Dans une &lt;dl&gt; (description list), &lt;dt&gt; (description term) définit le terme et &lt;dd&gt; sa définition.' },
+            { topic: 'HTML', q: 'Quel attribut spécifie le texte d\'info-bulle au survol ?', opts: ['tooltip', 'hint', 'alt', 'title'], ans: 3, exp: 'L\'attribut "title" affiche une info-bulle (tooltip) lorsqu\'on survole l\'élément avec la souris.' },
+            { topic: 'HTML', q: 'Quelle balise est utilisée pour une section thématique de contenu ?', opts: ['&lt;div&gt;', '&lt;content&gt;', '&lt;part&gt;', '&lt;section&gt;'], ans: 3, exp: '&lt;section&gt; représente une section thématique. Contrairement à &lt;div&gt;, elle a une signification sémantique.' },
+            { topic: 'HTML', q: 'Quel input type crée un champ de date ?', opts: ['type="calendar"', 'type="date"', 'type="time"', 'type="datetime"'], ans: 1, exp: '&lt;input type="date"&gt; affiche un sélecteur de date natif. type="datetime-local" inclut aussi l\'heure.' },
+            { topic: 'HTML', q: 'Quelle balise préserve les espaces et retours à la ligne du texte ?', opts: ['&lt;text&gt;', '&lt;code&gt;', '&lt;pre&gt;', '&lt;raw&gt;'], ans: 2, exp: '&lt;pre&gt; (preformatted) affiche le texte tel quel, en préservant espaces multiples et retours à la ligne.' },
+            { topic: 'HTML', q: 'Quel attribut spécifie l\'URL de destination d\'un formulaire ?', opts: ['href', 'src', 'url', 'action'], ans: 3, exp: 'L\'attribut "action" de &lt;form&gt; définit l\'URL vers laquelle envoyer les données du formulaire.' },
+            { topic: 'HTML', q: 'Quelle balise représente un contenu important mis en évidence ?', opts: ['&lt;highlight&gt;', '&lt;mark&gt;', '&lt;em&gt;', '&lt;spotlight&gt;'], ans: 1, exp: '&lt;mark&gt; représente un texte mis en surbrillance ou en évidence, comme le résultat d\'une recherche.' },
+            { topic: 'HTML', q: 'Quel type d\'input cache les caractères saisis ?', opts: ['type="hidden"', 'type="secret"', 'type="password"', 'type="secure"'], ans: 2, exp: '&lt;input type="password"&gt; masque les caractères tapés. "hidden" crée un champ invisible envoyé quand même.' },
+            { topic: 'HTML', q: 'Quelle balise HTML5 représente une figure avec légende ?', opts: ['&lt;image&gt;', '&lt;figure&gt;', '&lt;illustration&gt;', '&lt;pic&gt;'], ans: 1, exp: '&lt;figure&gt; englobe une image ou illustration avec &lt;figcaption&gt; pour la légende.' },
+            { topic: 'HTML', q: 'Quel attribut d\'input limite le nombre maximum de caractères ?', opts: ['max', 'size', 'limit', 'maxlength'], ans: 3, exp: '"maxlength" limite le nombre de caractères saisissables. "size" définit la largeur visuelle du champ.' },
+            { topic: 'HTML', q: 'Quelle balise crée du texte en italique sémantique ?', opts: ['&lt;i&gt;', '&lt;italic&gt;', '&lt;em&gt;', '&lt;slant&gt;'], ans: 2, exp: '&lt;em&gt; (emphasis) indique une emphase sémantique (italique). &lt;i&gt; est juste un rendu visuel sans sens.' },
+            { topic: 'HTML', q: 'Comment créer un lien vers une ancre sur la même page ?', opts: ['href="page#id"', 'href="#id"', 'anchor="#id"', 'goto="#id"'], ans: 1, exp: 'href="#monId" crée un lien vers l\'élément ayant id="monId" sur la même page.' },
+            { topic: 'HTML', q: 'Quel élément HTML contient les métadonnées du document ?', opts: ['&lt;meta&gt;', '&lt;head&gt;', '&lt;info&gt;', '&lt;data&gt;'], ans: 1, exp: '&lt;head&gt; contient toutes les métadonnées : &lt;title&gt;, &lt;meta&gt;, &lt;link&gt;, &lt;script&gt;.' },
+            { topic: 'HTML', q: 'Quelle balise insère un script JavaScript ?', opts: ['&lt;js&gt;', '&lt;javascript&gt;', '&lt;code&gt;', '&lt;script&gt;'], ans: 3, exp: '&lt;script src="app.js"&gt;&lt;/script&gt; ou &lt;script&gt;...&lt;/script&gt; intègre du JavaScript.' },
+            { topic: 'HTML', q: 'Quel attribut permet de fusionner des colonnes dans un tableau ?', opts: ['merge', 'rowspan', 'colspan', 'join'], ans: 2, exp: '"colspan" fusionne des colonnes horizontalement. "rowspan" fusionne des lignes verticalement.' },
+            { topic: 'HTML', q: 'Quelle balise HTML5 permet d\'intégrer du contenu SVG directement ?', opts: ['&lt;image type="svg"&gt;', '&lt;svg&gt;', '&lt;vector&gt;', '&lt;canvas&gt;'], ans: 1, exp: '&lt;svg&gt; permet d\'intégrer des graphiques vectoriels directement dans le HTML, sans fichier externe.' },
+            { topic: 'HTML', q: 'Quel attribut spécifie le type MIME d\'un input file ?', opts: ['type', 'format', 'accept', 'mime'], ans: 2, exp: '"accept" filtre les types de fichiers acceptés, ex: accept=".pdf,.jpg" ou accept="image/*".' },
+
+            // ══════════════ CSS (50) ══════════════
+            { topic: 'CSS', q: 'Quelle propriété CSS crée un conteneur Flexbox ?', opts: ['flex: 1', 'display: flex', 'position: flex', 'layout: flex'], ans: 1, exp: 'display: flex transforme un élément en conteneur Flexbox. Ses enfants deviennent des flex items.' },
+            { topic: 'CSS', q: 'Comment déclarer une variable CSS ?', opts: ['$couleur: red', '@couleur: red', '--couleur: red', '#couleur: red'], ans: 2, exp: 'Les variables CSS se déclarent avec deux tirets : --nom: valeur; et s\'utilisent avec var(--nom).' },
+            { topic: 'CSS', q: 'Quelle propriété contrôle l\'espacement interne d\'un élément ?', opts: ['margin', 'spacing', 'padding', 'gap'], ans: 2, exp: 'padding = espace entre le contenu et la bordure. margin = espace à l\'extérieur de la bordure.' },
+            { topic: 'CSS', q: 'Quelle propriété CSS arrondit les coins d\'un élément ?', opts: ['corner-radius', 'round', 'border-radius', 'corners'], ans: 2, exp: 'border-radius arrondit les coins. border-radius: 50% crée un cercle parfait.' },
+            { topic: 'CSS', q: 'Quelle propriété centre horizontalement un bloc avec margin ?', opts: ['margin: center', 'margin: 0 auto', 'align: center', 'block-center: true'], ans: 1, exp: 'margin: 0 auto centre un bloc horizontalement s\'il a une largeur définie (width).' },
+            { topic: 'CSS', q: 'Quelle valeur de display crée une grille CSS ?', opts: ['display: grid', 'display: table', 'display: flex', 'display: block'], ans: 0, exp: 'display: grid crée un conteneur de grille 2D. Les enfants sont placés selon les colonnes et lignes définies.' },
+            { topic: 'CSS', q: 'Comment créer un dégradé linéaire de rouge à bleu ?', opts: ['gradient(red, blue)', 'background: linear-gradient(red, blue)', 'color: gradient(red, blue)', 'fill: linear(red, blue)'], ans: 1, exp: 'background: linear-gradient(direction, couleur1, couleur2) crée un dégradé. La direction peut être un angle ou un mot-clé.' },
+            { topic: 'CSS', q: 'Quelle propriété définit la taille de la police ?', opts: ['text-size', 'font-size', 'size', 'letter-size'], ans: 1, exp: 'font-size définit la taille du texte. Unités : px, rem, em, %, vw. rem est préférable pour l\'accessibilité.' },
+            { topic: 'CSS', q: 'Quelle propriété rend un élément invisible SANS libérer l\'espace ?', opts: ['display: none', 'visibility: hidden', 'opacity: 0', 'hidden: true'], ans: 1, exp: 'visibility: hidden cache l\'élément mais conserve l\'espace occupé. display: none supprime l\'espace aussi.' },
+            { topic: 'CSS', q: 'Quelle propriété définit le type de police ?', opts: ['font-family', 'text-font', 'font-type', 'typeface'], ans: 0, exp: 'font-family définit la police. On précise une liste de polices alternatives : font-family: "Roboto", sans-serif.' },
+            { topic: 'CSS', q: 'Quelle pseudo-classe cible un élément au survol de la souris ?', opts: [':active', ':focus', ':hover', ':visited'], ans: 2, exp: ':hover s\'applique quand la souris survole l\'élément. Utile pour les effets interactifs.' },
+            { topic: 'CSS', q: 'Quelle propriété définit la couleur de fond ?', opts: ['color', 'bg-color', 'background-color', 'fill'], ans: 2, exp: 'background-color définit la couleur de fond. background accepte aussi des images, dégradés, etc.' },
+            { topic: 'CSS', q: 'Quel sélecteur CSS cible tous les éléments d\'une page ?', opts: ['all', 'every', '*', 'body *'], ans: 2, exp: 'Le sélecteur universel * cible tous les éléments. Souvent utilisé pour le reset : * { box-sizing: border-box; }.' },
+            { topic: 'CSS', q: 'Quelle propriété définit l\'espace ENTRE les enfants d\'un flex/grid ?', opts: ['spacing', 'margin', 'padding', 'gap'], ans: 3, exp: 'gap (anciennement grid-gap) définit l\'espace entre les éléments enfants dans Flexbox et Grid.' },
+            { topic: 'CSS', q: 'Quelle propriété CSS crée une animation de transition ?', opts: ['animation', 'effect', 'transition', 'transform'], ans: 2, exp: 'transition: propriété durée easing crée une animation fluide lors du changement d\'état (ex: :hover).' },
+            { topic: 'CSS', q: 'Comment centrer verticalement et horizontalement avec Flexbox ?', opts: ['align: center + justify: center', 'justify-content: center + align-items: center', 'center: both', 'flex-center: true'], ans: 1, exp: 'justify-content: center centre sur l\'axe principal, align-items: center sur l\'axe secondaire.' },
+            { topic: 'CSS', q: 'Quelle propriété change la couleur du texte ?', opts: ['text-color', 'font-color', 'color', 'foreground'], ans: 2, exp: 'color définit la couleur du texte. Elle est héritée par défaut par les éléments enfants.' },
+            { topic: 'CSS', q: 'Quelle propriété CSS définit la largeur d\'une bordure ?', opts: ['border-size', 'outline-width', 'border-width', 'border-thickness'], ans: 2, exp: 'border-width définit l\'épaisseur. Raccourci : border: 2px solid red (largeur style couleur).' },
+            { topic: 'CSS', q: 'Quelle propriété contrôle le débordement d\'un élément ?', opts: ['clip', 'wrap', 'overflow', 'truncate'], ans: 2, exp: 'overflow: hidden masque le contenu débordant. overflow: scroll ou auto ajoute une barre de défilement.' },
+            { topic: 'CSS', q: 'Quel mot-clé de position sort l\'élément du flux normal et le fixe à la fenêtre ?', opts: ['absolute', 'relative', 'sticky', 'fixed'], ans: 3, exp: 'position: fixed fixe l\'élément par rapport à la fenêtre du navigateur. Il reste visible même en scrollant.' },
+            { topic: 'CSS', q: 'Quelle propriété définit la graisse d\'une police ?', opts: ['font-weight', 'font-bold', 'text-weight', 'bold'], ans: 0, exp: 'font-weight: 400 = normal, 700 = bold. Valeurs de 100 (thin) à 900 (black) pour les polices variables.' },
+            { topic: 'CSS', q: 'Quelle propriété répète une image de fond en mosaïque ?', opts: ['background-tile', 'background-fill', 'background-repeat', 'image-repeat'], ans: 2, exp: 'background-repeat: repeat (défaut), no-repeat, repeat-x, repeat-y, space, round.' },
+            { topic: 'CSS', q: 'Quelle propriété CSS définit l\'espacement entre les lettres ?', opts: ['word-spacing', 'letter-spacing', 'text-spacing', 'char-spacing'], ans: 1, exp: 'letter-spacing définit l\'espace entre chaque caractère. word-spacing définit l\'espace entre les mots.' },
+            { topic: 'CSS', q: 'Quel sélecteur CSS cible le premier enfant d\'un parent ?', opts: [':first', 'first-child', ':first-child', 'first:child'], ans: 2, exp: ':first-child cible le premier enfant. :last-child le dernier. :nth-child(n) le n-ième.' },
+            { topic: 'CSS', q: 'Quelle propriété définit la hauteur de ligne ?', opts: ['line-height', 'row-height', 'text-height', 'leading'], ans: 0, exp: 'line-height définit la hauteur entre les lignes de texte. Valeur sans unité recommandée (ex: 1.6).' },
+            { topic: 'CSS', q: 'Quelle unité CSS est relative à la taille de la police racine (&lt;html&gt;) ?', opts: ['em', 'px', 'vh', 'rem'], ans: 3, exp: 'rem (root em) est relatif à la taille de &lt;html&gt;. em est relatif au parent direct. rem est plus prévisible.' },
+            { topic: 'CSS', q: 'Quelle propriété contrôle l\'alignement horizontal du texte ?', opts: ['text-align', 'align', 'justify', 'horizontal-align'], ans: 0, exp: 'text-align: left, center, right, justify. Aligne le texte dans son conteneur.' },
+            { topic: 'CSS', q: 'Quelle propriété CSS crée une ombre portée sur un élément ?', opts: ['element-shadow', 'box-shadow', 'drop-shadow', 'shadow'], ans: 1, exp: 'box-shadow: x y blur spread couleur. Exemple : box-shadow: 0 4px 20px rgba(0,0,0,0.2).' },
+            { topic: 'CSS', q: 'Quelle propriété définit le mode de boîte pour inclure padding+border dans width ?', opts: ['box-mode: include', 'box-sizing: border-box', 'padding-mode: include', 'layout: border'], ans: 1, exp: 'box-sizing: border-box inclut padding et border dans la largeur totale. content-box (défaut) les exclut.' },
+            { topic: 'CSS', q: 'Quelle propriété anime un élément avec des transformations ?', opts: ['move', 'transform', 'translate', 'effect'], ans: 1, exp: 'transform: rotate(), scale(), translate(), skew() manipule l\'élément visuellement sans affecter le flux.' },
+            { topic: 'CSS', q: 'Quelle propriété définit l\'opacité d\'un élément ?', opts: ['alpha', 'visibility', 'transparent', 'opacity'], ans: 3, exp: 'opacity: 0 = invisible, 1 = opaque, 0.5 = semi-transparent. Affecte l\'élément ET ses enfants.' },
+            { topic: 'CSS', q: 'Quelle media query cible les écrans jusqu\'à 768px de large ?', opts: ['@media screen(max: 768px)', '@media (width: 768px)', '@media (max-width: 768px)', '@screen max-width: 768px'], ans: 2, exp: '@media (max-width: 768px) { ... } applique les styles sur les écrans de 768px ou moins.' },
+            { topic: 'CSS', q: 'Quelle propriété définit le style d\'une liste (puces, numéros) ?', opts: ['list-type', 'bullet-style', 'list-style-type', 'ul-style'], ans: 2, exp: 'list-style-type: disc, circle, square, decimal, none. list-style: none supprime les puces.' },
+            { topic: 'CSS', q: 'Quel pseudo-élément insère du contenu avant un élément ?', opts: ['::first', '::before', '::prepend', '::start'], ans: 1, exp: '::before insère du contenu généré avant l\'élément. Nécessite content: "". ::after insère après.' },
+            { topic: 'CSS', q: 'Quelle propriété définit le positionnement d\'une image de fond ?', opts: ['background-align', 'bg-position', 'background-position', 'image-position'], ans: 2, exp: 'background-position: center, top left, 50% 50%. Définit l\'origine de l\'image de fond.' },
+            { topic: 'CSS', q: 'Quelle propriété empêche un élément flex de se réduire ?', opts: ['flex-grow: 0', 'flex-shrink: 0', 'min-width: auto', 'no-shrink: true'], ans: 1, exp: 'flex-shrink: 0 empêche l\'élément de rétrécir. Par défaut flex-shrink: 1 permet la réduction.' },
+            { topic: 'CSS', q: 'Quelle valeur de cursor affiche une main pour les liens ?', opts: ['cursor: hand', 'cursor: link', 'cursor: pointer', 'cursor: click'], ans: 2, exp: 'cursor: pointer affiche le curseur main. cursor: default, text, move, wait, not-allowed sont aussi courants.' },
+            { topic: 'CSS', q: 'Quelle propriété contrôle l\'alignement des éléments sur l\'axe secondaire de Flexbox ?', opts: ['justify-items', 'flex-align', 'align-items', 'cross-align'], ans: 2, exp: 'align-items contrôle l\'axe secondaire (vertical si row). justify-content contrôle l\'axe principal.' },
+            { topic: 'CSS', q: 'Comment créer 3 colonnes égales avec CSS Grid ?', opts: ['columns: 3', 'grid-template-columns: 1fr 1fr 1fr', 'display: grid(3)', 'flex: 3 columns'], ans: 1, exp: 'grid-template-columns: repeat(3, 1fr) crée 3 colonnes de largeur égale. 1fr = 1 fraction de l\'espace.' },
+            { topic: 'CSS', q: 'Quelle propriété définit l\'espacement entre les caractères ?', opts: ['char-spacing', 'kerning', 'letter-spacing', 'text-gap'], ans: 2, exp: 'letter-spacing définit l\'espace inter-caractères. Valeurs positives écartent, négatives rapprochent.' },
+            { topic: 'CSS', q: 'Quelle propriété contrôle si les éléments flex retournent à la ligne ?', opts: ['flex-overflow', 'flex-break', 'flex-wrap', 'flex-newline'], ans: 2, exp: 'flex-wrap: nowrap (défaut), wrap, wrap-reverse. wrap permet aux éléments de passer à la ligne suivante.' },
+            { topic: 'CSS', q: 'Quelle propriété CSS définit la taille du fond ?', opts: ['background-size', 'image-size', 'bg-scale', 'background-zoom'], ans: 0, exp: 'background-size: cover remplit le conteneur, contain s\'assure que tout est visible, ou dimensions exactes.' },
+            { topic: 'CSS', q: 'Quelle propriété définit la couleur de la bordure ?', opts: ['border', 'outline-color', 'border-color', 'stroke'], ans: 2, exp: 'border-color définit la couleur. Raccourci : border: 2px solid #333 (épaisseur style couleur).' },
+            { topic: 'CSS', q: 'Quel sélecteur CSS cible un attribut spécifique ?', opts: ['el.attr', 'el[attr="val"]', 'el#attr', 'el*attr'], ans: 1, exp: 'input[type="text"] cible les input de type text. a[href^="https"] cible les liens commençant par https.' },
+            { topic: 'CSS', q: 'Quelle propriété contrôle la mise en majuscule du texte ?', opts: ['font-case', 'text-case', 'text-transform', 'uppercase'], ans: 2, exp: 'text-transform: uppercase, lowercase, capitalize. Transforme visuellement le texte sans modifier le HTML.' },
+            { topic: 'CSS', q: 'Quelle propriété CSS crée une ombre sur le texte ?', opts: ['font-shadow', 'text-shadow', 'word-shadow', 'letter-shadow'], ans: 1, exp: 'text-shadow: x y blur couleur. Peut être multiple : text-shadow: 2px 2px 4px black, -1px -1px white.' },
+            { topic: 'CSS', q: 'Quelle unité CSS est relative à la largeur du viewport ?', opts: ['%', 'px', 'vw', 'em'], ans: 2, exp: 'vw (viewport width) = 1% de la largeur du viewport. vh = 1% de la hauteur. Utile pour le responsive.' },
+            { topic: 'CSS', q: 'Quelle propriété définit l\'indentation de la première ligne de texte ?', opts: ['first-line', 'text-offset', 'text-indent', 'paragraph-indent'], ans: 2, exp: 'text-indent définit l\'indentation de la première ligne d\'un paragraphe. Peut être négatif.' },
+            { topic: 'CSS', q: 'Quelle fonction CSS calcule une valeur dynamique ?', opts: ['compute()', 'dynamic()', 'calc()', 'math()'], ans: 2, exp: 'calc() permet des calculs CSS : width: calc(100% - 2rem). Peut mélanger des unités différentes.' },
+            { topic: 'CSS', q: 'Quelle propriété définit l\'ordre d\'un élément flex ou grid ?', opts: ['index', 'z-index', 'order', 'flex-order'], ans: 2, exp: 'order: nombre (0 par défaut). Les éléments sont triés par ordre croissant. Valeurs négatives acceptées.' },
+
+            // ══════════════ JAVASCRIPT (50) ══════════════
+            { topic: 'JavaScript', q: 'Quelle méthode sélectionne le premier élément correspondant au sélecteur CSS ?', opts: ['getElementById()', 'querySelector()', 'findElement()', 'selectFirst()'], ans: 1, exp: 'document.querySelector(".classe") retourne le premier élément correspondant. querySelectorAll() retourne tous.' },
+            { topic: 'JavaScript', q: 'Quelle est la différence entre == et === ?', opts: ['Aucune différence', '=== vérifie le type aussi', '== est plus rapide', '=== est uniquement pour les strings'], ans: 1, exp: '== convertit les types (coercion) avant de comparer. === compare valeur ET type sans conversion.' },
+            { topic: 'JavaScript', q: 'Que retourne typeof null ?', opts: ['"null"', '"object"', '"undefined"', '"boolean"'], ans: 1, exp: 'typeof null === "object" est un bug historique de JS. Pour tester null : valeur === null.' },
+            { topic: 'JavaScript', q: 'Quelle méthode transforme chaque élément d\'un tableau ?', opts: ['forEach()', 'filter()', 'map()', 'reduce()'], ans: 2, exp: 'map() crée un nouveau tableau en appliquant une fonction à chaque élément. Ne modifie pas l\'original.' },
+            { topic: 'JavaScript', q: 'Quel mot-clé déclare une constante ?', opts: ['var', 'let', 'const', 'final'], ans: 2, exp: 'const déclare une variable qui ne peut pas être réassignée. let est modifiable. var est à éviter.' },
+            { topic: 'JavaScript', q: 'Quelle méthode ajoute un élément à la FIN d\'un tableau ?', opts: ['append()', 'push()', 'add()', 'insert()'], ans: 1, exp: 'push() ajoute un ou plusieurs éléments à la fin. pop() retire le dernier. unshift() ajoute au début.' },
+            { topic: 'JavaScript', q: 'Qu\'est-ce qu\'une closure en JavaScript ?', opts: ['Une fonction sans paramètre', 'Une fonction qui se souvient de son contexte de création', 'Une boucle fermée', 'Un objet verrouillé'], ans: 1, exp: 'Une closure est une fonction qui retient accès aux variables de son scope de définition, même après son exécution.' },
+            { topic: 'JavaScript', q: 'Quelle méthode convertit un objet JavaScript en chaîne JSON ?', opts: ['JSON.convert()', 'JSON.stringify()', 'JSON.encode()', 'toJSON()'], ans: 1, exp: 'JSON.stringify(objet) sérialise en string JSON. JSON.parse(string) fait l\'inverse.' },
+            { topic: 'JavaScript', q: 'Quelle méthode retire les espaces au début et à la fin d\'une chaîne ?', opts: ['strip()', 'clean()', 'trim()', 'remove()'], ans: 2, exp: 'trim() retire les espaces en début et fin. trimStart() et trimEnd() le font d\'un seul côté.' },
+            { topic: 'JavaScript', q: 'Quel opérateur retourne la première valeur non-null/undefined ?', opts: ['||', '&&', '??', '!'], ans: 2, exp: '?? (nullish coalescing) retourne le côté droit seulement si le gauche est null ou undefined. Contrairement à || qui teste aussi 0 et "".' },
+            { topic: 'JavaScript', q: 'Qu\'est-ce que le hoisting en JavaScript ?', opts: ['Une optimisation de performance', 'La remontée des déclarations au sommet du scope', 'Une méthode de copie', 'Un type de boucle'], ans: 1, exp: 'Le hoisting "remonte" les déclarations (var et function) au sommet de leur scope lors de la compilation.' },
+            { topic: 'JavaScript', q: 'Quelle méthode exécute du code après un délai ?', opts: ['delay()', 'wait()', 'setTimeout()', 'sleep()'], ans: 2, exp: 'setTimeout(fn, délaiMs) exécute une fonction après un délai. setInterval() la répète à intervalles réguliers.' },
+            { topic: 'JavaScript', q: 'Quelle syntaxe crée une arrow function ?', opts: ['function => {}', 'fn() -> {}', 'const fn = () => {}', 'def fn() {}'], ans: 2, exp: 'const fn = (params) => expression; ou const fn = (params) => { return ...; }. Pas de propre "this".' },
+            { topic: 'JavaScript', q: 'Quelle méthode filtre un tableau selon une condition ?', opts: ['find()', 'filter()', 'search()', 'select()'], ans: 1, exp: 'filter() retourne un nouveau tableau avec les éléments qui passent le test. Contrairement à find() qui retourne juste le premier.' },
+            { topic: 'JavaScript', q: 'Qu\'est-ce qu\'une Promise en JavaScript ?', opts: ['Une variable promise de ne pas changer', 'Un objet représentant une opération asynchrone future', 'Une fonction qui s\'exécute immédiatement', 'Un type de tableau'], ans: 1, exp: 'Une Promise représente une valeur qui peut être disponible maintenant, dans le futur, ou jamais (rejected).' },
+            { topic: 'JavaScript', q: 'Quel opérateur accède à une propriété sans erreur si l\'objet est null ?', opts: ['obj..prop', 'obj?.prop', 'obj!.prop', 'obj->prop'], ans: 1, exp: 'obj?.prop (optional chaining) retourne undefined si obj est null/undefined au lieu de lever une erreur.' },
+            { topic: 'JavaScript', q: 'Quelle méthode combine tous les éléments d\'un tableau en une valeur ?', opts: ['combine()', 'merge()', 'reduce()', 'sum()'], ans: 2, exp: 'reduce((acc, val) => ..., valeurInitiale) réduit le tableau à une seule valeur (somme, objet, etc.).' },
+            { topic: 'JavaScript', q: 'Quel mot-clé est utilisé devant une fonction asynchrone ?', opts: ['async', 'await', 'promise', 'defer'], ans: 0, exp: 'async function fn() {} déclare une fonction asynchrone. Elle retourne toujours une Promise.' },
+            { topic: 'JavaScript', q: 'Comment vérifier si une variable est un tableau ?', opts: ['typeof arr === "array"', 'arr instanceof Array', 'Array.isArray(arr)', 'Les réponses B et C sont correctes'], ans: 3, exp: 'Array.isArray() est la méthode recommandée. instanceof fonctionne aussi mais peut échouer avec plusieurs contextes.' },
+            { topic: 'JavaScript', q: 'Quelle méthode ajoute un écouteur d\'événement ?', opts: ['on()', 'listen()', 'addEventListener()', 'attachEvent()'], ans: 2, exp: 'element.addEventListener("click", fn) est la méthode standard. Permet plusieurs écouteurs pour le même événement.' },
+            { topic: 'JavaScript', q: 'Qu\'est-ce que le DOM ?', opts: ['Un langage de programmation', 'Un framework JavaScript', 'Une représentation en arbre de la page HTML manipulable par JS', 'Un serveur web'], ans: 2, exp: 'Le DOM (Document Object Model) est une interface qui représente le document HTML comme un arbre d\'objets.' },
+            { topic: 'JavaScript', q: 'Quelle méthode trouve le premier élément d\'un tableau satisfaisant une condition ?', opts: ['search()', 'find()', 'locate()', 'first()'], ans: 1, exp: 'find() retourne le premier élément qui passe le test. findIndex() retourne son index. filter() retourne tous.' },
+            { topic: 'JavaScript', q: 'Quel mot-clé attend la résolution d\'une Promise ?', opts: ['wait', 'defer', 'pause', 'await'], ans: 3, exp: 'await suspend l\'exécution jusqu\'à ce que la Promise soit résolue. Utilisable uniquement dans une fonction async.' },
+            { topic: 'JavaScript', q: 'Comment créer un objet en JavaScript ?', opts: ['new object()', 'Object.create() ou {}', 'object.new()', '{} ou new Object()'], ans: 3, exp: 'Les littéraux {} sont la façon la plus simple. new Object(), Object.create() et les classes sont aussi valides.' },
+            { topic: 'JavaScript', q: 'Quelle méthode découpe une chaîne en tableau ?', opts: ['cut()', 'slice()', 'split()', 'divide()'], ans: 2, exp: '"a,b,c".split(",") retourne ["a","b","c"]. Sans argument, split("") divise en caractères individuels.' },
+            { topic: 'JavaScript', q: 'Quel est le résultat de "5" + 3 en JavaScript ?', opts: ['"8"', '8', '"53"', '53'], ans: 2, exp: 'L\'opérateur + avec une string effectue une concaténation. "5" + 3 = "53". "5" - 3 = 2 (soustraction force la conversion).' },
+            { topic: 'JavaScript', q: 'Quelle instruction sort immédiatement d\'une boucle ?', opts: ['exit', 'stop', 'return', 'break'], ans: 3, exp: 'break sort immédiatement de la boucle. continue saute à l\'itération suivante. return sort de la fonction.' },
+            { topic: 'JavaScript', q: 'Quelle méthode trie les éléments d\'un tableau ?', opts: ['order()', 'arrange()', 'sort()', 'organize()'], ans: 2, exp: 'sort() trie en place. Par défaut, trie en string. Pour les nombres : arr.sort((a,b) => a-b) (croissant).' },
+            { topic: 'JavaScript', q: 'Comment accéder à la valeur d\'un input HTML depuis JS ?', opts: ['input.text', 'input.content', 'input.value', 'input.data'], ans: 2, exp: 'element.value contient la valeur d\'un input, select, ou textarea. Pour checkbox : element.checked.' },
+            { topic: 'JavaScript', q: 'Quelle méthode recherche une sous-chaîne et retourne son index ?', opts: ['search()', 'position()', 'indexOf()', 'find()'], ans: 2, exp: '"hello".indexOf("ll") retourne 2. Retourne -1 si non trouvé. includes() retourne un boolean.' },
+            { topic: 'JavaScript', q: 'Qu\'est-ce que le spread operator (...) ?', opts: ['Opérateur de commentaire', 'Multiplie les valeurs', 'Déploie les éléments d\'un itérable', 'Crée une closure'], ans: 2, exp: '...tableau "déploie" les éléments : [...arr1, ...arr2] fusionne. fn(...args) passe les éléments en arguments.' },
+            { topic: 'JavaScript', q: 'Quelle méthode empêche le comportement par défaut d\'un événement ?', opts: ['event.stop()', 'event.cancel()', 'event.preventDefault()', 'event.block()'], ans: 2, exp: 'preventDefault() annule l\'action par défaut (ex: empêche la soumission d\'un formulaire ou le suivi d\'un lien).' },
+            { topic: 'JavaScript', q: 'Comment cloner superficiellement un objet ?', opts: ['object.copy(obj)', 'Object.clone(obj)', '{ ...obj }', 'obj.duplicate()'], ans: 2, exp: '{ ...obj } (spread) crée une copie superficielle. Object.assign({}, obj) aussi. Pour une copie profonde : JSON.parse(JSON.stringify(obj)).' },
+            { topic: 'JavaScript', q: 'Quelle structure de données stocke des paires clé-valeur avec des clés de n\'importe quel type ?', opts: ['Object', 'Array', 'Map', 'Set'], ans: 2, exp: 'Map accepte n\'importe quel type comme clé (objets, fonctions). Object n\'accepte que des strings/symbols.' },
+            { topic: 'JavaScript', q: 'Quel est le résultat de Boolean("") ?', opts: ['true', 'false', 'null', 'undefined'], ans: 1, exp: 'Une chaîne vide est "falsy". Les valeurs falsy sont : false, 0, "", null, undefined, NaN. Tout le reste est truthy.' },
+            { topic: 'JavaScript', q: 'Quelle méthode retire et retourne le dernier élément d\'un tableau ?', opts: ['remove()', 'delete()', 'pop()', 'shift()'], ans: 2, exp: 'pop() retire et retourne le dernier élément. shift() retire le premier. splice() retire à une position donnée.' },
+            { topic: 'JavaScript', q: 'Comment vérifier si une propriété existe dans un objet ?', opts: ['"key" in obj', 'obj.has("key")', 'obj.exists("key")', 'Object.contains(obj, "key")'], ans: 0, exp: '"key" in obj vérifie aussi la chaîne de prototypes. obj.hasOwnProperty("key") vérifie seulement les propriétés propres.' },
+            { topic: 'JavaScript', q: 'Quelle méthode exécute une fonction pour chaque élément sans retourner de valeur ?', opts: ['map()', 'each()', 'forEach()', 'loop()'], ans: 2, exp: 'forEach() itère sans retourner de tableau. Ne peut pas être stoppé avec break. Préférer for...of pour plus de contrôle.' },
+            { topic: 'JavaScript', q: 'Qu\'est-ce que l\'Event Loop ?', opts: ['Une boucle for classique', 'Le mécanisme qui gère l\'asynchronisme en JS', 'Un type d\'événement', 'La boucle principale du DOM'], ans: 1, exp: 'L\'Event Loop vérifie la call stack et y déplace les callbacks de la task queue quand elle est vide. Permet l\'asynchronisme.' },
+            { topic: 'JavaScript', q: 'Comment déstructurer un objet ?', opts: ['let [a, b] = obj', 'let {a, b} = obj', 'let a, b = obj', 'destructure(obj, ["a","b"])'], ans: 1, exp: 'const { nom, age } = personne; extrait les propriétés en variables. Renommage : const { nom: prenom } = personne.' },
+            { topic: 'JavaScript', q: 'Quelle méthode récupère des données depuis une URL ?', opts: ['get()', 'request()', 'fetch()', 'load()'], ans: 2, exp: 'fetch(url) retourne une Promise. Chaîner .then(r => r.json()) ou utiliser await pour obtenir les données.' },
+            { topic: 'JavaScript', q: 'Quelle structure de données ne contient que des valeurs uniques ?', opts: ['Map', 'Array', 'Set', 'Object'], ans: 2, exp: 'Set ne stocke que des valeurs uniques. new Set([1,2,2,3]) donne {1,2,3}. Utile pour éliminer les doublons.' },
+            { topic: 'JavaScript', q: 'Quel est le résultat de typeof undefined ?', opts: ['"null"', '"object"', '"void"', '"undefined"'], ans: 3, exp: 'typeof undefined === "undefined". Une variable déclarée mais non initialisée a la valeur undefined.' },
+            { topic: 'JavaScript', q: 'Quelle méthode joint les éléments d\'un tableau en une chaîne ?', opts: ['toString()', 'concat()', 'join()', 'combine()'], ans: 2, exp: 'arr.join(", ") joint avec un séparateur. join() sans argument utilise une virgule. toString() utilise aussi une virgule.' },
+            { topic: 'JavaScript', q: 'Qu\'est-ce que le prototype en JavaScript ?', opts: ['Un modèle de conception', 'L\'objet dont hérite chaque objet, permettant l\'héritage', 'Un type de variable', 'Une méthode de débogage'], ans: 1, exp: 'Chaque objet a un prototype (__proto__) qui est un autre objet. L\'héritage se fait via la chaîne de prototypes.' },
+            { topic: 'JavaScript', q: 'Quelle méthode retourne une partie d\'un tableau sans le modifier ?', opts: ['splice()', 'cut()', 'slice()', 'part()'], ans: 2, exp: 'slice(début, fin) retourne une copie de la portion. Ne modifie pas le tableau original. splice() modifie l\'original.' },
+            { topic: 'JavaScript', q: 'Quelle valeur représente l\'absence intentionnelle de valeur ?', opts: ['undefined', 'empty', 'void', 'null'], ans: 3, exp: 'null représente l\'absence intentionnelle de valeur (assigné par le développeur). undefined est l\'absence non intentionnelle.' },
+            { topic: 'JavaScript', q: 'Quel opérateur crée un nouvel objet à partir d\'une classe ?', opts: ['create', 'make', 'new', 'build'], ans: 2, exp: 'new MaClasse() appelle le constructeur et crée une instance. Sans new, this dans le constructeur ne fonctionnerait pas correctement.' },
+            { topic: 'JavaScript', q: 'Quelle méthode teste si au moins un élément du tableau satisfait la condition ?', opts: ['every()', 'includes()', 'any()', 'some()'], ans: 3, exp: 'some() retourne true si au moins un élément passe le test. every() retourne true si TOUS passent.' },
+            { topic: 'JavaScript', q: 'Comment stocker des données persistantes côté client ?', opts: ['client.save()', 'document.store()', 'localStorage.setItem()', 'browser.save()'], ans: 2, exp: 'localStorage.setItem("clé", valeur) stocke les données persistantes. sessionStorage est effacé à la fermeture de l\'onglet.' },
+        ];
+
+        let activeFilter = 'Tous';
+        let quizPool = [...allQuizData];
+        let currentQ = 0;
+        let score = 0;
+        let answered = false;
+
+        function setFilter(filter) {
+            activeFilter = filter;
+            quizPool = filter === 'Tous' ? [...allQuizData] : allQuizData.filter(q => q.topic === filter);
+            currentQ = 0;
+            score = 0;
+            document.getElementById('quizArea').style.display = '';
+            document.getElementById('quizScore').classList.remove('show');
+            // Update button styles
+            const btnMap = { Tous: 'fAll', HTML: 'fHTML', CSS: 'fCSS', JavaScript: 'fJS' };
+            ['Tous', 'HTML', 'CSS', 'JavaScript'].forEach(f => {
+                const btn = document.getElementById(btnMap[f]);
+                if (!btn) return;
+                btn.style.fontWeight = f === filter ? '700' : '700';
+                btn.style.opacity = f === filter ? '1' : '0.55';
+            });
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            if (currentQ >= quizPool.length) { showScore(); return; }
+            const q = quizData_current();
+            const keys = ['A', 'B', 'C', 'D'];
+            const colorMap = { HTML: 'var(--html)', CSS: 'var(--css)', JavaScript: 'var(--js)' };
+
+            document.getElementById('quizBar').style.width = (currentQ / quizPool.length * 100) + '%';
+            document.getElementById('quizCount').textContent = `${currentQ + 1} / ${quizPool.length}`;
+
+            document.getElementById('quizArea').innerHTML = `
+      <div class="quiz-q">
+        <div class="topic" style="color:${colorMap[q.topic] || 'var(--gray)'}">${q.topic}</div>
+        <h3>${q.q}</h3>
+        <div class="quiz-options">
+          ${q.opts.map((opt, i) => `
+            <button class="quiz-opt" data-key="${keys[i]}" data-idx="${i}" onclick="answerQuiz(${i})">${opt}</button>
+          `).join('')}
+        </div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+      </div>
+      <div class="quiz-nav" id="quizNav" style="display:none">
+        <button class="btn btn-primary" onclick="nextQuestion()">
+          ${currentQ < quizPool.length - 1 ? 'Question suivante →' : 'Voir le résultat'}
+        </button>
+      </div>
+    `;
+            answered = false;
+        }
+
+        function quizData_current() { return quizPool[currentQ]; }
+
+        function answerQuiz(idx) {
+            if (answered) return;
+            answered = true;
+            const q = quizData_current();
+            const opts = document.querySelectorAll('.quiz-opt');
+            const fb = document.getElementById('quizFeedback');
+            const nav = document.getElementById('quizNav');
+
+            opts.forEach(o => o.disabled = true);
+            opts[q.ans].classList.add('correct');
+
+            if (idx === q.ans) {
+                score++;
+                fb.textContent = '✓ Bonne réponse ! ' + q.exp;
+                fb.className = 'quiz-feedback show ok';
+            } else {
+                opts[idx].classList.add('wrong');
+                fb.textContent = '✗ ' + q.exp;
+                fb.className = 'quiz-feedback show ko';
+            }
+            nav.style.display = 'flex';
+        }
+
+        function nextQuestion() { currentQ++; renderQuiz(); }
+
+        function showScore() {
+            document.getElementById('quizArea').style.display = 'none';
+            document.getElementById('quizBar').style.width = '100%';
+            document.getElementById('quizCount').textContent = `${quizPool.length} / ${quizPool.length}`;
+
+            const pct = Math.round(score / quizPool.length * 100);
+            const msgs = [
+                [87, '🏆 Excellent ! Vous maîtrisez parfaitement ces concepts.'],
+                [62, '👍 Bien joué ! Quelques révisions et ce sera parfait.'],
+                [37, '📚 Pas mal pour commencer ! Continuez à pratiquer.'],
+                [-1, '💡 Chaque expert était un débutant. Recommencez !'],
+            ];
+            const msg = msgs.find(m => pct > m[0])[1];
+
+            document.getElementById('scoreCircle').style.setProperty('--p', pct + '%');
+            document.getElementById('scoreNum').textContent = `${score}/${quizPool.length}`;
+            document.getElementById('scoreTitle').textContent = pct >= 87 ? 'Félicitations !' : pct >= 62 ? 'Bon résultat !' : pct >= 37 ? 'Pas mal !' : 'Continue !';
+            document.getElementById('scoreMsg').textContent = msg;
+            document.getElementById('quizScore').classList.add('show');
+        }
+
+        function restartQuiz() {
+            currentQ = 0;
+            score = 0;
+            document.getElementById('quizArea').style.display = '';
+            document.getElementById('quizScore').classList.remove('show');
+            renderQuiz();
+        }
+
+        // ─── IDE EN LIGNE ─────────────────────────
+        function switchIDE(lang) {
+            ['html', 'css', 'js'].forEach(l => {
+                document.getElementById('ide-' + l).classList.remove('active');
+            });
+            document.getElementById('ide-' + lang).classList.add('active');
+        }
+
+        function showPanel(lang, panel) {
+            const body = document.getElementById('body-' + lang);
+            const toggle = document.getElementById('toggle-' + lang);
+            if (!body || !toggle) return;
+            const btns = toggle.querySelectorAll('button');
+            if (panel === 'editor') {
+                body.classList.remove('show-preview');
+                body.classList.add('show-editor');
+                btns[0].classList.add('active-panel');
+                btns[1].classList.remove('active-panel');
+            } else {
+                body.classList.remove('show-editor');
+                body.classList.add('show-preview');
+                btns[1].classList.add('active-panel');
+                btns[0].classList.remove('active-panel');
+            }
+        }
+
+        function insertAt(id, text) {
+            const ta = document.getElementById(id);
+            if (!ta) return;
+            ta.focus();
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const val = ta.value;
+            ta.value = val.slice(0, start) + text + val.slice(end);
+            ta.selectionStart = ta.selectionEnd = start + text.length;
+        }
+
+        function runIDE(lang) {
+            if (lang === 'html') {
+                const code = document.getElementById('code-html').value;
+                const frame = document.getElementById('preview-html');
+                frame.srcdoc = code;
+            } else if (lang === 'css') {
+                const css = document.getElementById('code-css').value;
+                const html = `<!DOCTYPE html><html><head><style>${css}</style></head><body><div class="card"><h1>CSS Live</h1><p>Stylisé avec ton CSS ✦</p><button>Clique-moi</button></div></body></html>`;
+                document.getElementById('preview-css').srcdoc = html;
+            } else if (lang === 'js') {
+                const code = document.getElementById('code-js').value;
+                const html = `<!DOCTYPE html><html><head><style>
+                    body{background:#0d0d1a;color:#e0e0f0;font-family:'Courier New',monospace;padding:16px;margin:0;font-size:13px;}
+                    .log{padding:4px 8px;border-left:3px solid #6366f1;margin:4px 0;background:rgba(99,102,241,0.08);border-radius:0 6px 6px 0;}
+                    .log.error{border-color:#f87171;background:rgba(248,113,113,0.08);color:#f87171;}
+                    .log.warn{border-color:#fbbf24;color:#fbbf24;}
+                </style></head><body id="out"></body><script>
+                    const out = document.getElementById('out');
+                    const _log = console.log.bind(console);
+                    const _err = console.error.bind(console);
+                    const _warn = console.warn.bind(console);
+                    function addLine(msg, cls='') {
+                        const d = document.createElement('div');
+                        d.className = 'log ' + cls;
+                        d.textContent = msg;
+                        out.appendChild(d);
+                    }
+                    console.log = (...a) => { _log(...a); addLine(a.map(x=>JSON.stringify(x)??String(x)).join(' ')); };
+                    console.error = (...a) => { _err(...a); addLine(a.map(x=>String(x)).join(' '),'error'); };
+                    console.warn = (...a) => { _warn(...a); addLine(a.map(x=>String(x)).join(' '),'warn'); };
+                    window.onerror = (msg,_,l) => addLine('⚠ ' + msg + ' (ligne '+l+')', 'error');
+                    try { ${code} } catch(e) { addLine('⚠ ' + e, 'error'); }
+                <\/script></html>`;
+                document.getElementById('preview-js').srcdoc = html;
+            }
+        }
+
+        // Auto-run IDEs on load
+        window.addEventListener('load', () => {
+            runIDE('html');
+            runIDE('css');
+            runIDE('js');
+        });
+
+        // ─── SCROLL REVEAL ─────────────────────────
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    // Trigger progress bars when visible
+                    e.target.querySelectorAll('.progress-fill').forEach(bar => {
+                        setTimeout(() => bar.classList.add('animated'), 200);
+                    });
+                }
+            });
+        }, { threshold: 0.08 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // ─── INIT ──────────────────────────────────
+        renderQuiz();
+    </script>
+</body>
+
+</html>
